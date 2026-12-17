@@ -1,0 +1,6 @@
+# Exact pins for durak-rogue (T-01.1.2).
+# Pinned on 2026-12-17 against Python 3.15 (newest stable Python on that date;
+# 3.15.0 final was released 2026-10-09). pygame-ce 2.5.8 ships 3.15 wheels for
+# Windows, macOS 10.15+ (universal2) and Linux.
+pygame-ce==2.5.8
+pytest==9.2.0

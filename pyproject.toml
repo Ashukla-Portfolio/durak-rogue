@@ -1,0 +1,17 @@
+# Project metadata and test settings.
+# Dependencies are pinned exactly in requirements.txt (install with pip -r).
+
+[project]
+name = "durak-rogue"
+version = "0.1.0"
+description = "A roguelite built on the card game durak (pygame-ce)."
+requires-python = ">=3.15"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Markers for tests that are deliberately kept out of the default run.
+markers = [
+    "epic_end: real-time checks run only at the end of each epic (pytest -m epic_end)",
+]
+# The default run skips the end-of-epic checks.
+addopts = "-m 'not epic_end'"
