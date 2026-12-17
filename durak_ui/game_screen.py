@@ -36,8 +36,9 @@ def contains(rect, pos) -> bool:
 
 class GameScreen:
     def __init__(self, app, seats: SeatConfig, seed: int, ai_delay: float | None = None,
-                 on_finish=None, agent_factory=None, info: str = ""):
+                 on_finish=None, agent_factory=None, info: str = "", on_quit=None):
         self.app = app
+        self.on_quit = on_quit                     # "Quit to menu" from the pause overlay
         self.info = info                           # e.g. "Encounter 3 | Score 2" during a run
         self.seats = seats
         self.labels = seats.labels()
@@ -156,7 +157,7 @@ class GameScreen:
             if "resume" in self.buttons and self.buttons["resume"].hit(pos):
                 self.set_paused(False)
             elif "quit" in self.buttons and self.buttons["quit"].hit(pos):
-                self._leave()
+                self._quit()
             return
         if self.game.over:
             if "continue" in self.buttons and self.buttons["continue"].hit(pos):
@@ -179,8 +180,17 @@ class GameScreen:
         self.handoff_count += 1
 
     def _leave(self) -> None:
+        """After game over: report the durak."""
         if self.on_finish:
             self.on_finish(self.game.durak)
+
+    def _quit(self) -> None:
+        """Abandon the game from the pause overlay: nothing is scored."""
+        if self.on_quit:
+            self.on_quit()
+        else:
+            from durak_ui.menu import MainMenuScreen
+            self.app.switch(MainMenuScreen(self.app))
 
     def click(self, pos) -> None:
         """A left click on the table screen."""

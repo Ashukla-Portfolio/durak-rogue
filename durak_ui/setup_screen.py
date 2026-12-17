@@ -77,7 +77,7 @@ class SetupScreen:
         seed = random.randrange(1_000_000)
         back = self.on_back or (lambda: self.app.switch(SetupScreen(self.app)))
         self.app.switch(GameScreen(self.app, SeatConfig(list(self.seats.kinds)), seed,
-                                   on_finish=lambda durak: back()))
+                                   on_finish=lambda durak: back(), on_quit=back))
 
     def update(self, now: float) -> None:
         pass

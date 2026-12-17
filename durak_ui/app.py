@@ -34,14 +34,16 @@ class App:
         self.ai_delay = config.clamp_ai_delay(ai_delay)
         self.art = CardArt(config.CARD_IMAGE_FOLDER)
         self.scene = None
+        self.visited: list[str] = []                   # names of screens shown, in order
         self.switch(start(self) if start else self.first_screen())
 
     def first_screen(self):
-        from durak_ui.setup_screen import SetupScreen   # the main menu replaces this after E-05
-        return SetupScreen(self)
+        from durak_ui.menu import MainMenuScreen       # imported here to avoid a cycle
+        return MainMenuScreen(self)
 
     def switch(self, scene) -> None:
         self.scene = scene
+        self.visited.append(type(scene).__name__)
 
     @staticmethod
     def now() -> float:

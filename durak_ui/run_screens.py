@@ -34,7 +34,8 @@ class RunFlow:
         encounter = self.run.start_encounter()
         info = f"Encounter {encounter.number}  |  Score {self.run.score}"
         self.game_screen = GameScreen(self.app, run_seats(encounter.opponents), encounter.seed,
-                                      on_finish=self.encounter_finished, info=info)
+                                      on_finish=self.encounter_finished, info=info,
+                                      on_quit=self.on_exit)       # abandoning scores nothing
         self.app.switch(self.game_screen)
 
     def encounter_finished(self, durak: int) -> None:
