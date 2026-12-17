@@ -5,7 +5,9 @@ hands, table, attacker, defender, phase, to_act, cap, deck, ...). States built
 this way are partial game situations, so card conservation is not expected.
 """
 
+from durak_engine.actions import action_from_dict
 from durak_engine.cards import Card, parse_card
+from durak_engine.rules import validate
 from durak_engine.state import DEFEND, OFFER, OPEN, GameState, Pair, defence_cap, next_active
 
 
@@ -45,4 +47,10 @@ def state_from_spec(spec: dict) -> GameState:
     return state
 
 
-__all__ = ["cards", "state_from_spec", "OFFER"]
+def engine_adapter(case: dict) -> str:
+    """Rule-case adapter backed by the real engine: 'accepted' or a reason code."""
+    reason = validate(state_from_spec(case), action_from_dict(case["action"]))
+    return "accepted" if reason is None else reason
+
+
+__all__ = ["cards", "state_from_spec", "engine_adapter", "OFFER"]

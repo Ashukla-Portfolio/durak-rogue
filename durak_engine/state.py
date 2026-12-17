@@ -52,6 +52,8 @@ class GameState:
     seq: int = 0                          # next attack sequence number this turn
     turn: int = 1
     durak: int | None = None
+    # How the previous turn ended, for the UI: {"success", "defender", "returned": [[seat, card], ...]}
+    last_result: dict | None = None
 
     @property
     def trump(self) -> str:
@@ -185,6 +187,7 @@ def to_dict(state: GameState) -> dict:
         "submit_order": state.submit_order,
         "revealed": [[seat, str(card)] for seat, card in state.revealed],
         "seq": state.seq, "turn": state.turn, "durak": state.durak,
+        "last_result": state.last_result,
     }
 
 
@@ -201,7 +204,8 @@ def from_dict(data: dict) -> GameState:
         discard=cards(data["discard"]), defences=data["defences"], passed=set(data["passed"]),
         submit_order=list(data["submit_order"]),
         revealed=[(seat, parse_card(card)) for seat, card in data["revealed"]],
-        seq=data["seq"], turn=data["turn"], durak=data["durak"])
+        seq=data["seq"], turn=data["turn"], durak=data["durak"],
+        last_result=data.get("last_result"))
 
 
 def state_hash(state: GameState) -> str:

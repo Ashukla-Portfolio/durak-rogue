@@ -1,0 +1,758 @@
+{
+ "description": "Opening attacks, pile-ons, eligibility and passes (R-05, R-06, R-16; S-05.1 to S-05.5).",
+ "cases": [
+  {
+   "name": "open-any-card-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS",
+     "2D"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "2D"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "open-several-same-rank-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS",
+     "KD",
+     "2D"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "KS",
+     "KD"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "open-mixed-ranks-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS",
+     "QD"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "KS",
+     "QD"
+    ]
+   },
+   "expect": "MIXED_RANKS"
+  },
+  {
+   "name": "open-by-defender-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 1,
+    "cards": [
+     "3S"
+    ]
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "open-by-third-seat-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 2,
+    "cards": [
+     "4S"
+    ]
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "open-card-not-held-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "AS"
+    ]
+   },
+   "expect": "CARD_NOT_IN_HAND"
+  },
+  {
+   "name": "open-same-card-twice-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "KS",
+     "KS"
+    ]
+   },
+   "expect": "CARD_NOT_IN_HAND"
+  },
+  {
+   "name": "open-with-no-cards-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "KS"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "4S"
+    ]
+   ],
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": []
+   },
+   "expect": "EMPTY_ACTION"
+  },
+  {
+   "name": "pile-on-9C-with-7S-and-9H-in-play",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C",
+     "7D",
+     "8C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "attack",
+    "seat": 2,
+    "cards": [
+     "9C"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "pile-on-7D-with-7S-and-9H-in-play",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C",
+     "7D",
+     "8C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "attack",
+    "seat": 2,
+    "cards": [
+     "7D"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "pile-on-8C-with-7S-and-9H-in-play",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C",
+     "7D",
+     "8C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "attack",
+    "seat": 2,
+    "cards": [
+     "8C"
+    ]
+   },
+   "expect": "RANK_NOT_IN_PLAY"
+  },
+  {
+   "name": "pile-on-mixed-legal-ranks-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C",
+     "7D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "attack",
+    "seat": 2,
+    "cards": [
+     "9C",
+     "7D"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "pile-on-out-of-turn-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "pile-on-while-defender-moves-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "9C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "defend",
+   "action": {
+    "type": "attack",
+    "seat": 0,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "six-players-seat-3-away-not-eligible",
+   "players": 6,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "7D"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "offer",
+   "to_act": 4,
+   "action": {
+    "type": "attack",
+    "seat": 4,
+    "cards": [
+     "7D"
+    ]
+   },
+   "expect": "NOT_ELIGIBLE"
+  },
+  {
+   "name": "eight-players-seat-4-not-eligible",
+   "players": 8,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "7D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "offer",
+   "to_act": 4,
+   "action": {
+    "type": "attack",
+    "seat": 4,
+    "cards": [
+     "7D"
+    ]
+   },
+   "expect": "NOT_ELIGIBLE"
+  },
+  {
+   "name": "eight-players-seat-5-not-eligible",
+   "players": 8,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S",
+     "4S"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "7D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "offer",
+   "to_act": 5,
+   "action": {
+    "type": "attack",
+    "seat": 5,
+    "cards": [
+     "7H"
+    ]
+   },
+   "expect": "NOT_ELIGIBLE"
+  },
+  {
+   "name": "eight-players-seat-3-eligible",
+   "players": 8,
+   "trump": "H",
+   "hands": [
+    [
+     "7C"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "7D#2"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "offer",
+   "to_act": 3,
+   "action": {
+    "type": "attack",
+    "seat": 3,
+    "cards": [
+     "7D#2"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "defender-cannot-add-during-offer",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C",
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "offer",
+   "to_act": 0,
+   "action": {
+    "type": "attack",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "NOT_ELIGIBLE"
+  },
+  {
+   "name": "defender-cannot-add-on-own-move",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C",
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "defend",
+   "action": {
+    "type": "attack",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "NOT_ELIGIBLE"
+  },
+  {
+   "name": "pass-when-offered-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "pass",
+    "seat": 2
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "pass-when-not-offered-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9H"
+    }
+   ],
+   "phase": "offer",
+   "to_act": 2,
+   "action": {
+    "type": "pass",
+    "seat": 0
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "defender-cannot-pass",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "phase": "defend",
+   "action": {
+    "type": "pass",
+    "seat": 1
+   },
+   "expect": "NOT_YOUR_TURN"
+  }
+ ]
+}

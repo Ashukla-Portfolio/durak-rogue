@@ -1,0 +1,539 @@
+{
+ "description": "Transfers, reveals and defender choices (R-10, R-11; S-07.1 to S-07.3).",
+ "cases": [
+  {
+   "name": "transfer-same-rank-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C",
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "transfer-two-cards-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C",
+     "7D"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C",
+     "7D"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "transfer-wrong-rank-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "8C"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "8C"
+    ]
+   },
+   "expect": "RANK_NOT_IN_PLAY"
+  },
+  {
+   "name": "transfer-after-a-defence-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C",
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9S"
+    },
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "DEFENCE_STARTED"
+  },
+  {
+   "name": "transfer-by-non-defender-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "7D"
+    ],
+    [
+     "7C"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 0,
+    "cards": [
+     "7D"
+    ]
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "transfer-with-nobody-left-rejected",
+   "players": 2,
+   "trump": "H",
+   "hands": [
+    [],
+    [
+     "7C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "defender": 1,
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "NO_NEXT_DEFENDER"
+  },
+  {
+   "name": "transfer-more-attacks-than-next-hand-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0
+    },
+    {
+     "attack": "7D",
+     "by": 0
+    },
+    {
+     "attack": "7H",
+     "by": 0
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "transfer-trump-of-rank-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7H"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "transfer-plain-card-against-trump-attack-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "transfer",
+    "seat": 1,
+    "cards": [
+     "7C"
+    ]
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "reveal-trump-of-rank-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7H",
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "reveal",
+    "seat": 1,
+    "card": "7H"
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "reveal-plain-card-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7C"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "reveal",
+    "seat": 1,
+    "card": "7C"
+   },
+   "expect": "NOT_TRUMP"
+  },
+  {
+   "name": "reveal-wrong-rank-trump-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "8H"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "reveal",
+    "seat": 1,
+    "card": "8H"
+   },
+   "expect": "RANK_NOT_IN_PLAY"
+  },
+  {
+   "name": "reveal-after-a-defence-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9S"
+    },
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "reveal",
+    "seat": 1,
+    "card": "7H"
+   },
+   "expect": "DEFENCE_STARTED"
+  },
+  {
+   "name": "reveal-same-card-again-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "revealed": [
+    [
+     1,
+     "7H"
+    ]
+   ],
+   "action": {
+    "type": "reveal",
+    "seat": 1,
+    "card": "7H"
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-of-rank-may-also-beat",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "7H",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "take-is-always-allowed-for-defender",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "take",
+    "seat": 1
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "take-by-attacker-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "2D"
+    ],
+    [
+     "4S"
+    ],
+    [
+     "2D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "action": {
+    "type": "take",
+    "seat": 0
+   },
+   "expect": "NOT_YOUR_TURN"
+  }
+ ]
+}
