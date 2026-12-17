@@ -14,7 +14,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Packages that must stay pygame-free. More are added as they are created.
-PURE_PACKAGES = ("durak_engine", "durak_ai")
+PURE_PACKAGES = ("durak_engine", "durak_ai", "durak_run")
 
 FORBIDDEN = "pygame"
 
