@@ -25,7 +25,7 @@ def state_from_spec(spec: dict) -> GameState:
     # Deck: an explicit list of cards (top = last), or just a count of filler cards.
     deck_spec = spec.get("deck", 0)
     if isinstance(deck_spec, list):
-        deck = cards(deck_spec)
+        deck = [c if isinstance(c, Card) else parse_card(c) for c in deck_spec]
     else:
         deck = [Card(2, "S", 0)] * deck_spec          # copy 0 = filler, never a real card
     trump_card = parse_card(spec["trump_card"]) if "trump_card" in spec else Card(14, trump, 0)
