@@ -15,20 +15,22 @@ Pass, Take, Defend and Reveal are listed as concrete actions.
 
 import random
 from itertools import combinations
-from typing import NamedTuple
+from dataclasses import dataclass
 
 from durak_engine import actions as A
 from durak_engine.cards import Card, beats
 from durak_engine.state import DEFEND, OFFER, OPEN, GameState, next_active, ranks_in_play, undefended
 
 
-class AttackOption(NamedTuple):
+@dataclass(frozen=True)
+class AttackOption:
     seat: int
     pool: tuple[Card, ...]
     single_rank: bool
 
 
-class TransferOption(NamedTuple):
+@dataclass(frozen=True)
+class TransferOption:
     seat: int
     pool: tuple[Card, ...]
 

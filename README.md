@@ -20,6 +20,7 @@ Run each from the repo root, inside a fresh virtual environment
 | Run the tests | `python -m pytest` |
 | End-of-epic checks (real time, slow) | `python -m pytest -m epic_end` |
 | Import-boundary check only | `python tools/check_boundary.py` |
+| Random-game simulation gate (S-08.4) | `python tools/simulate.py` (default 10 games each at 2, 4, 8 players) |
 
 ## Layout
 

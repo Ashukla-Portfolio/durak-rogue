@@ -2,43 +2,52 @@
 
 Every action names the seat that takes it. Attack and Transfer carry one or
 more cards; Defend and Reveal carry exactly one.
+
+Actions are frozen dataclasses (not tuples) so that different action types
+never compare equal: Pass(1) != Take(1).
 """
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 from durak_engine.cards import Card, parse_card
 
 
-class Attack(NamedTuple):
+@dataclass(frozen=True)
+class Attack:
     """Open the turn, or add cards during a pile-on offer (several cards allowed)."""
     seat: int
     cards: tuple[Card, ...]
 
 
-class Pass(NamedTuple):
+@dataclass(frozen=True)
+class Pass:
     """Decline a pile-on offer."""
     seat: int
 
 
-class Defend(NamedTuple):
+@dataclass(frozen=True)
+class Defend:
     """Beat the attack at table index `target` with `card`."""
     seat: int
     card: Card
     target: int
 
 
-class Take(NamedTuple):
+@dataclass(frozen=True)
+class Take:
     """The defender picks up every card in play (failed defence)."""
     seat: int
 
 
-class Transfer(NamedTuple):
+@dataclass(frozen=True)
+class Transfer:
     """Pass the attack on by playing cards of the rank in play (R-10)."""
     seat: int
     cards: tuple[Card, ...]
 
 
-class Reveal(NamedTuple):
+@dataclass(frozen=True)
+class Reveal:
     """Pass the attack on by showing a trump of the rank in play (R-11)."""
     seat: int
     card: Card
