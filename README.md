@@ -21,6 +21,8 @@ Run each from the repo root, inside a fresh virtual environment
 | End-of-epic checks (real time, slow) | `python -m pytest -m epic_end` |
 | Import-boundary check only | `python tools/check_boundary.py` |
 | AI benchmarks, 1,000 games per check (not in the suite) | `python tools/benchmark.py` |
+| Card contact sheet for review (T-12.1.2) | `python tools/contact_sheet.py` |
+| Table screenshots at 2/4/6/8 players | `python tools/screenshots.py` |
 | Random-game simulation gate (S-08.4) | `python tools/simulate.py` (default 10 games each at 2, 4, 8 players) |
 
 ## Layout
