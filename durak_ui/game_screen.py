@@ -36,8 +36,9 @@ def contains(rect, pos) -> bool:
 
 class GameScreen:
     def __init__(self, app, seats: SeatConfig, seed: int, ai_delay: float | None = None,
-                 on_finish=None, agent_factory=None):
+                 on_finish=None, agent_factory=None, info: str = ""):
         self.app = app
+        self.info = info                           # e.g. "Encounter 3 | Score 2" during a run
         self.seats = seats
         self.labels = seats.labels()
         self.humans = seats.humans
@@ -278,6 +279,8 @@ class GameScreen:
             self.draw_handoff(surface)
             return
         self.draw_status(surface, lay, view)
+        if self.info:
+            draw_text(surface, self.info, lay.info, 22, config.TEXT_DIM, log=self.log, kind="info")
         self.draw_seats(surface, lay, view)
         self.draw_deck(surface, lay, view)
         self.draw_table(surface, lay, view)

@@ -43,6 +43,7 @@ class Layout:
         # Top bar
         self.indicator = (10, 6, 200, 28)
         self.status = (220, 6, width - 440, 28)
+        self.info = (width - 214, 6, 204, 28)                               # run progress
         # Seat row
         self.seat_row = (10, 42, width - 20, 72)
         self.seats = self._seat_regions()
@@ -75,7 +76,7 @@ class Layout:
         return {seat: (int(left + i * (w + gap)), y0, int(w), row_h) for i, seat in enumerate(others)}
 
     def fixed_areas(self) -> dict:
-        areas = {"indicator": self.indicator, "status": self.status, "hand": self.hand_area,
+        areas = {"indicator": self.indicator, "status": self.status, "info": self.info, "hand": self.hand_area,
                  "buttons": self.buttons_area, "message": self.message, "table": self.table,
                  "cap": self.cap_indicator, "deck": self.deck, "trump_card": self.trump_card}
         areas.update({f"seat{s}": r for s, r in self.seats.items()})
