@@ -1,0 +1,44 @@
+# CI for durak-rogue (T-02.2.1).
+# Runs the fast test suite on every push (any branch) and every pull request.
+# The slow real-time end-of-epic checks run only when started by hand
+# (Actions tab -> CI -> Run workflow).
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # No screen or sound card on the runner: pygame uses dummy drivers.
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Import-boundary check (G-2)
+        run: python tools/check_boundary.py
+      - name: Test suite
+        run: python -m pytest
+
+  epic-end:
+    # Manual only: real-time checks such as the 60 s window run (T-01.1.3).
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - name: End-of-epic checks
+        run: python -m pytest -m epic_end
