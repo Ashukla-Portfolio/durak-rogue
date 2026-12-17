@@ -27,6 +27,7 @@ Run each from the repo root, inside a fresh virtual environment
 |---|---|
 | `durak_engine/` | Rules engine. Pure Python; must never import pygame. |
 | `durak_ui/` | pygame front end: window, rendering, input. |
+| `docs/` | Design notes; `docs/rule-cases.md` defines the rule-case JSON format. |
 | `tools/` | Developer commands (boundary check, simulations, benchmarks). |
 | `tests/` | Automated tests (pytest). |
 | `conftest.py` | Lets pytest import the packages from the repo root. |
