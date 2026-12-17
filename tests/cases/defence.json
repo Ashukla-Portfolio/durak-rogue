@@ -1,0 +1,1635 @@
+{
+ "description": "Defence comparisons and defend errors (R-08, S-06.1 to S-06.3). 50 sample cases written in E-01.",
+ "cases": [
+  {
+   "name": "trump-S-any-trump-beats-plain-7H",
+   "players": 3,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "3S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "3S",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-S-lower-trump-rejected",
+   "players": 3,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "7S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "7S",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-S-higher-trump-accepted",
+   "players": 3,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9S",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-S-plain-ace-cannot-beat-trump-2",
+   "players": 3,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AH"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "2S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AH",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-S-trump-2-beats-plain-ace",
+   "players": 3,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "2S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "AH",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "2S",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-S-identical-twin-rejected",
+   "players": 5,
+   "trump": "S",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S#2"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S#2",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-H-any-trump-beats-plain-7D",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "3H"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "3H",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-H-lower-trump-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "7H"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "7H",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-H-higher-trump-accepted",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9H"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9H",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-H-plain-ace-cannot-beat-trump-2",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AD"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "2H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AD",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-H-trump-2-beats-plain-ace",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "2H"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "AD",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "2H",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-H-identical-twin-rejected",
+   "players": 5,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8H#2"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8H",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8H#2",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-D-any-trump-beats-plain-7C",
+   "players": 3,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "3D"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "3D",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-D-lower-trump-rejected",
+   "players": 3,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "7D"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "7D",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-D-higher-trump-accepted",
+   "players": 3,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9D"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9D",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-D-plain-ace-cannot-beat-trump-2",
+   "players": 3,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AC"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "2D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AC",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-D-trump-2-beats-plain-ace",
+   "players": 3,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "2D"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "AC",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "2D",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-D-identical-twin-rejected",
+   "players": 5,
+   "trump": "D",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8D#2"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8D#2",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-C-any-trump-beats-plain-7S",
+   "players": 3,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "3C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "3C",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-C-lower-trump-rejected",
+   "players": 3,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "7C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "7C",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-C-higher-trump-accepted",
+   "players": 3,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9C",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-C-plain-ace-cannot-beat-trump-2",
+   "players": 3,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AS"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "2C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AS",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "trump-C-trump-2-beats-plain-ace",
+   "players": 3,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "2C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "AS",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "2C",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "trump-C-identical-twin-rejected",
+   "players": 5,
+   "trump": "C",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8C#2"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "8C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8C#2",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "same-suit-8S-beats-7S",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "same-suit-AS-beats-7S",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AS"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AS",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "same-suit-6S-lower-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "6S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "6S",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "same-suit-2S-lower-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "2S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "2S",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "same-suit-KD-beats-QD",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "KD"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "QD",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "KD",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "same-suit-JD-lower-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "JD"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "QD",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "JD",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "same-suit-3C-beats-2C",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "3C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "2C",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "3C",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "same-suit-plain-twin-rejected",
+   "players": 5,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9S#2"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "9S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9S#2",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "other-suit-8C-vs-7S-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8C",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "other-suit-AD-vs-7S-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AD"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AD",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "other-suit-AS-vs-KC-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "AS"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "KC",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "AS",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "other-suit-JC-vs-10D-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "JC"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "10D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "JC",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "two-player-10S-beats-9S",
+   "players": 2,
+   "trump": "D",
+   "hands": [
+    [
+     "9C"
+    ],
+    [
+     "10S"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "9S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "10S",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "two-player-9D-trump-beats-AS",
+   "players": 2,
+   "trump": "D",
+   "hands": [
+    [
+     "9C"
+    ],
+    [
+     "9D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "AS",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9D",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "two-player-KC-beats-QC",
+   "players": 2,
+   "trump": "D",
+   "hands": [
+    [
+     "9C"
+    ],
+    [
+     "KC"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "QC",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "KC",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "two-player-QC-vs-KC-rejected",
+   "players": 2,
+   "trump": "D",
+   "hands": [
+    [
+     "9C"
+    ],
+    [
+     "QC"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "KC",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "QC",
+    "target": 0
+   },
+   "expect": "DOES_NOT_BEAT"
+  },
+  {
+   "name": "two-player-9D-trump-beats-JH",
+   "players": 2,
+   "trump": "D",
+   "hands": [
+    [
+     "9C"
+    ],
+    [
+     "9D"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "JH",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "9D",
+    "target": 0
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "error-card-not-in-hand",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "9C"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": 0
+   },
+   "expect": "CARD_NOT_IN_HAND"
+  },
+  {
+   "name": "error-attacker-cannot-defend",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 0,
+    "card": "8S",
+    "target": 0
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "error-third-seat-cannot-defend",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 2,
+    "card": "8S",
+    "target": 0
+   },
+   "expect": "NOT_YOUR_TURN"
+  },
+  {
+   "name": "error-target-out-of-range",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": 1
+   },
+   "expect": "NO_SUCH_ATTACK"
+  },
+  {
+   "name": "error-negative-target",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": -1
+   },
+   "expect": "NO_SUCH_ATTACK"
+  },
+  {
+   "name": "error-already-defended",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "9S"
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": 0
+   },
+   "expect": "ALREADY_DEFENDED"
+  },
+  {
+   "name": "two-attacks-defend-second",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8D"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    },
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8D",
+    "target": 1
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "two-attacks-second-after-first-defended",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "QD"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": "8S"
+    },
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "QD",
+    "target": 1
+   },
+   "expect": "accepted"
+  },
+  {
+   "name": "two-attacks-card-fits-other-target-rejected",
+   "players": 3,
+   "trump": "H",
+   "hands": [
+    [
+     "5C"
+    ],
+    [
+     "8S"
+    ],
+    [
+     "5C"
+    ]
+   ],
+   "table": [
+    {
+     "attack": "7S",
+     "by": 0,
+     "defence": null
+    },
+    {
+     "attack": "7D",
+     "by": 0,
+     "defence": null
+    }
+   ],
+   "attacker": 0,
+   "phase": "defend",
+   "action": {
+    "type": "defend",
+    "seat": 1,
+    "card": "8S",
+    "target": 1
+   },
+   "expect": "DOES_NOT_BEAT"
+  }
+ ]
+}
