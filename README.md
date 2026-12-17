@@ -20,6 +20,7 @@ Run each from the repo root, inside a fresh virtual environment
 | Run the tests | `python -m pytest` |
 | End-of-epic checks (real time, slow) | `python -m pytest -m epic_end` |
 | Import-boundary check only | `python tools/check_boundary.py` |
+| AI benchmarks, 1,000 games per check (not in the suite) | `python tools/benchmark.py` |
 | Random-game simulation gate (S-08.4) | `python tools/simulate.py` (default 10 games each at 2, 4, 8 players) |
 
 ## Layout
@@ -27,6 +28,7 @@ Run each from the repo root, inside a fresh virtual environment
 | Path | What lives there |
 |---|---|
 | `durak_engine/` | Rules engine. Pure Python; must never import pygame. |
+| `durak_ai/` | Opponent agents, seat controllers, match runner, benchmark harness. Pure Python. |
 | `durak_ui/` | pygame front end: window, rendering, input. |
 | `docs/` | Design notes; `docs/rule-cases.md` defines the rule-case JSON format. |
 | `tools/` | Developer commands (boundary check, simulations, benchmarks). |
