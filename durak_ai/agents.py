@@ -132,10 +132,9 @@ class HeuristicAgent:
             if len(plan) == need:
                 break
             card = next((c for c in hand if c not in used and beats(c, attack, view.trump)), None)
-            if card is None:
-                return plan, need                      # cannot cover this one
-            plan.append((card, target))
-            used.add(card)
+            if card is not None:                       # unbeatable ones are skipped: above the
+                plan.append((card, target))            # cap the defender picks which to beat (R-07)
+                used.add(card)
         return plan, need
 
     def defend_or_take(self, view, legal):
