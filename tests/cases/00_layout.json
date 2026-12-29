@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "name": "the four packages exist",
+      "kind": "layout",
+      "expect": ["durak_engine", "durak_ai", "durak_ui", "durak_meta"]
+    }
+  ]
+}
