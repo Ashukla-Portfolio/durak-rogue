@@ -33,6 +33,7 @@ class PlayerView:
     defender: int
     ranks_in_play: set[int]
     known: dict[int, list[Card]]  # owner seat -> shown cards (S-31.1)
+    hand_sizes: list[int] = field(default_factory=list)  # public card counts
     legal: list[Action] = field(default_factory=list)
     out_order: list[int] = field(default_factory=list)
     finished: bool = False
@@ -66,6 +67,7 @@ def view_for(game, seat: int) -> PlayerView:
         ranks_in_play=set(st.ranks_in_play),
         known=known,
         legal=legal,
+        hand_sizes=[len(h) for h in st.hands],
         out_order=list(st.out_order),
         finished=st.finished,
         durak=st.durak,

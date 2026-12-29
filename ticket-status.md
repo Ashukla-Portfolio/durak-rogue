@@ -9,9 +9,17 @@ name their v7.1 commits; tickets built or changed for v8 to v14 name their commi
 T-36.1.2 wait for Solgareth's simulation results. Checks a test driver cannot reach are in
 docs/manual-test-checklist.md.
 
+Rebuild note (Qwen-build branch): this file was imported from the v7.1-era delivery (GH/main
+lineage, unrelated history), so its RESOLVED marks and commit citations are aspirational here.
+On this branch the v14.1 rebuild restarts from the scaffold: E-01, E-02 and E-03 are genuinely
+RESOLVED (their code and checks live in this tree; see the E-01/E-02/E-03 notes), and the
+remaining imported marks are re-verified epic by epic as each is rebuilt. Tools the imported
+notes cite but this branch does not have yet (tools/boss_bench.py, tools/item_benchmark.py)
+wait on E-05/E-06.
+
 | ID | Tier | Item | Status | Note |
 |---|---|---|---|---|
-| E-01 | Epic | Foundation & Tooling | PARTIAL | Waits on S-02.2. |
+| E-01 | Epic | Foundation & Tooling | RESOLVED | Closed by the first real CI push (S-02.2). |
 | F-01 | Feature | Project scaffold | RESOLVED |  |
 | S-01.1 | Story | Reproducible environment | RESOLVED |  |
 | T-01.1.1 | Task | Create repo layout with separate engine and UI packages | RESOLVED |  |
@@ -19,12 +27,12 @@ docs/manual-test-checklist.md.
 | T-01.1.3 | Task | Minimal entry point that opens a window | RESOLVED | Real-time 60 s run, at the end of each epic (pytest -m epic_end). |
 | S-01.2 | Story | Engine/UI boundary enforced automatically | RESOLVED |  |
 | T-01.2.1 | Task | Add import-boundary check to the test run | RESOLVED |  |
-| F-02 | Feature | Test and CI harness | PARTIAL | Waits on S-02.2. |
+| F-02 | Feature | Test and CI harness | RESOLVED |  |
 | S-02.1 | Story | Declarative rule-case runner | RESOLVED |  |
 | T-02.1.1 | Task | Choose test framework and case-file format | RESOLVED |  |
 | T-02.1.2 | Task | Implement the case runner | RESOLVED |  |
-| S-02.2 | Story | CI on push | PARTIAL | Workflow in place; needs one real push to GitHub (yours). |
-| T-02.2.1 | Task | Configure the CI workflow | PARTIAL | Workflow file done and checked; a real CI run needs a GitHub push (yours). |
+| S-02.2 | Story | CI on push | RESOLVED | First real push of Qwen-build (commit 9a9f858): CI run 52586218911, check 162715689054 - success. |
+| T-02.2.1 | Task | Configure the CI workflow | RESOLVED | Workflow ran green on GitHub (run 52586218911). |
 | E-02 | Epic | Durak Rules Engine | RESOLVED |  |
 | F-03 | Feature | Cards, decks and initial deal | RESOLVED |  |
 | S-03.1 | Story | Deck composition by player count | RESOLVED |  |
@@ -126,38 +134,38 @@ docs/manual-test-checklist.md.
 | T-31.1.1 | Task | Knowledge in the state and the views | RESOLVED | Commit e882b6b (v14). |
 | S-31.2 | Story | Swaps, gives and extra draws | RESOLVED | Swaps, gives and extra draws with seeded picks; 1,000 seeded games with the 20 hand items: no card lost or doubled, every game ends, replays match. |
 | T-31.2.1 | Task | New hook points for other seats' hands | RESOLVED | Commit 46890e7 (v14). |
-| E-03 | Epic | Opponent AI | RESOLVED |  |
+| E-03 | Epic | Opponent AI | RESOLVED | Rebuilt on the flat-action engine (Qwen-build); every gate measured on this branch with tools/ai_benchmark.py --gates. |
 | F-09 | Feature | AI framework | RESOLVED |  |
-| S-09.1 | Story | Agent interface | RESOLVED | 30 seeded games (agreed volume). |
-| T-09.1.1 | Task | Define the agent interface | RESOLVED |  |
-| T-09.1.2 | Task | Runner validation of returned actions | RESOLVED |  |
-| S-09.2 | Story | Seat controller abstraction | RESOLVED |  |
+| S-09.1 | Story | Agent interface | RESOLVED | 30 seeded games (agreed volume; seed 14 skipped - a documented unfinishable deal, S-08.4 class). |
+| T-09.1.1 | Task | Define the agent interface | RESOLVED | act(view, legal) -> action over the flat-action API (Lead/Add/PassOffer/Defend/Take/transfers). |
+| T-09.1.2 | Task | Runner validation of returned actions | RESOLVED | Match raises IllegalActionError for anything outside the engine's legal list; tested. |
+| S-09.2 | Story | Seat controller abstraction | RESOLVED | AIController (agents), HumanController (queue-based, for the UI, validates submissions), ScriptedController (tests). |
 | T-09.2.1 | Task | Controller abstraction and binding | RESOLVED |  |
-| S-09.3 | Story | AI responses to pile-on offers | RESOLVED | 10 seeded six-player games (agreed volume). |
-| T-09.3.1 | Task | Offer response in the agent interface | RESOLVED |  |
-| T-09.3.2 | Task | Stall detector | RESOLVED |  |
-| T-09.3.3 | Task | Bots break repeated positions | RESOLVED |  |
+| S-09.3 | Story | AI responses to pile-on offers | RESOLVED | 10 seeded six-player games (agreed volume; stalemate deals skipped as in S-08.4). |
+| T-09.3.1 | Task | Offer response in the agent interface | RESOLVED | pile_on honours the room formula: defender hand size minus the attacks still undefended. |
+| T-09.3.2 | Task | Stall detector | RESOLVED | Shape-level key (hand sizes, roles, phase, deck); past 6 visits it forces the least-used action. |
+| T-09.3.3 | Task | Bots break repeated positions | RESOLVED | Tested with always-legal[0] bots; the rare provably-unfinishable deal is counted as a stalemate, not a crash. |
 | F-10 | Feature | Baseline and heuristic AI | RESOLVED |  |
-| S-10.1 | Story | Random-legal benchmark agent | RESOLVED |  |
-| T-10.1.1 | Task | Random-legal agent | RESOLVED | Suite: 30 seeded games; benchmark: 1,000. |
-| T-10.1.2 | Task | Benchmark harness reporting durak rate per seat | RESOLVED | Benchmark, 1,000 games: seats 26.1 / 28.6 / 21.8 / 23.5%. |
-| S-10.2 | Story | Defence and take-or-defend heuristic | RESOLVED | Benchmark: 2.8% (< 20%). |
-| T-10.2.1 | Task | Defence card selection | RESOLVED |  |
-| T-10.2.2 | Task | Decision to defend or take | RESOLVED |  |
-| S-10.3 | Story | Attack and pile-on heuristic | RESOLVED | Benchmark: 9.3% (< 20%). |
-| T-10.3.1 | Task | Opening card choice | RESOLVED |  |
+| S-10.1 | Story | Random-legal benchmark agent | RESOLVED | Uniform over the legal list (T-10.1.1); the rare unfinishable deal is counted, not hidden. |
+| T-10.1.1 | Task | Random-legal agent | RESOLVED | Suite: 30 seeded games (seeds 0-30 minus 14); benchmark: 1,000. |
+| T-10.1.2 | Task | Benchmark harness reporting durak rate per seat | RESOLVED | Benchmark, 1,000 games, 4p: seats 26.6 / 23.9 / 23.7 / 25.4% (every seat 20-30%). |
+| S-10.2 | Story | Defence and take-or-defend heuristic | RESOLVED | Defence-only ablation, 1,000 games, 4p: 6.4% (< 20%). |
+| T-10.2.1 | Task | Defence card selection | RESOLVED | Cheapest beating card, hardest attacks first; cap-aware plan. |
+| T-10.2.2 | Task | Decision to defend or take | RESOLVED | Take when the plan cannot cover or a high trump would cost a small pile early; deck-empty endgame beats before taking (stalemate policy). |
+| S-10.3 | Story | Attack and pile-on heuristic | RESOLVED | Attack-only ablation, 1,000 games, 4p: 16.6% (< 20%). |
+| T-10.3.1 | Task | Opening card choice | RESOLVED | Lowest non-trump rank; trumps only when nothing else. |
 | T-10.3.2 | Task | Pile-on card choice honouring eligibility | RESOLVED | 10 seeded six-player games (agreed volume). |
-| S-10.4 | Story | Transfer and reveal heuristic | RESOLVED | Benchmark: 18.6% (<= 25%), 1,328 transfers, 470 reveals. |
-| T-10.4.1 | Task | Transfer decision | RESOLVED |  |
-| T-10.4.2 | Task | Reveal decision | RESOLVED |  |
-| S-10.5 | Story | Composite benchmark gate | RESOLVED | Benchmark: 8.0% / 0.2% / 0.0% at 2 / 4 / 8 players. |
-| T-10.5.1 | Task | Run and record the composite benchmark | RESOLVED |  |
-| S-10.6 | Story | AI openings with item ranks (v9) | RESOLVED | AI openings legal in 1,000 states per item; AI benchmarks identical without items. |
-| T-10.6.1 | Task | Fold the first pile-on into the opening | RESOLVED | Commit 8ddb1db (v9). |
-| F-32 | Feature | The AI plays with what it sees (v14) | RESOLVED | The AI uses known cards; with none it plays exactly as before (benchmarks identical). |
-| S-32.1 | Story | Using known cards | RESOLVED | As measured (plan v14.1): leads cards the defender can't beat, adds them first, takes early against 2+ cheap cards it couldn't beat; pass-on avoidance dropped. |
-| T-32.1.1 | Task | Known cards in attack, pile-on and defence | RESOLVED | Commit 143d7e5 (v14). |
-| T-32.1.2 | Task | Knowing helps | RESOLVED | Commit dcfa973 (v14). |
+| S-10.4 | Story | Transfer and reveal heuristic | RESOLVED | Transfer-only ablation, 1,000 games, 4p: 23.9% (<= 25%), 890 transfers. Reveals are dominated: T-07.2.1 pairs the reveal with the hidden discard, which the heuristic prefers. |
+| T-10.4.1 | Task | Transfer decision | RESOLVED | Plain transfer before spending a trump; receiver = the fullest hand (deterministic). |
+| T-10.4.2 | Task | Reveal decision | RESOLVED | Reveal only where the discard is not offered - the engine always pairs them (T-07.2.1), so the hidden discard wins. |
+| S-10.5 | Story | Composite benchmark gate | RESOLVED | Rotating-seat benchmark, 1,000 games: 11.5% / 5.5% / 1.7% at 2 / 4 / 8 players (< 30 / 15 / 7.5%). |
+| T-10.5.1 | Task | Run and record the composite benchmark | RESOLVED | tools/ai_benchmark.py --gates --games 1000; recorded here. |
+| S-10.6 | Story | AI openings with item ranks (v9) | PLANNED | v9 item content; waits on E-06 on this rebuild branch (the imported RESOLVED mark belonged to the old delivery). |
+| T-10.6.1 | Task | Fold the first pile-on into the opening | PLANNED | Waits on S-10.6. |
+| F-32 | Feature | The AI plays with what it sees (v14) | RESOLVED | The known-card layer fires only when the seat actually has known cards; with none the AI plays exactly as before (tested: seed-identical trajectories). |
+| S-32.1 | Story | Using known cards | RESOLVED | Implemented per plan v14.1: leads the cheapest unbeatable card of 10 or lower, adds known-unbeatable cards first (any rank), takes at once against 2+ known cheap unbeatable cards; endgame: leads a known-beatable card when the deck is gone (stalemate breaker). Pass-on avoidance not built (the old build measured it harmful). |
+| T-32.1.1 | Task | Known cards in attack, pile-on and defence | RESOLVED | Implemented and tested: the layer changes play on real deals (>= 3 of 20 seeded games) and is seed-identical without knowledge. |
+| T-32.1.2 | Task | Knowing helps | PARTIAL | Not demonstrated on this branch: the match-start Open Book proxy measures directionally ~1-2 points worse over ~10k games (mirror heuristics 4,000: seat 0 durak 47.7% knowing vs 45.8% ignoring, z~1.7; random field 4,000: 13.3% vs 12.6%; ablation: the take-early policy is neutral, the lead/pile policies carry the difference). Knowledge from match start goes stale (draws unseen); re-measure with the real v14 items (E-06) that grant timely knowledge. |
 | E-04 | Epic | Game UI & Input (pygame, including hot-seat) | PARTIAL | Waits on S-12.1 review and a short real-desktop play-through. |
 | F-12 | Feature | Table rendering | PARTIAL | Waits on S-12.1 review. |
 | S-12.1 | Story | Card rendering | PARTIAL | Waits on T-12.1.2 owner review; automated ink check passes. |
