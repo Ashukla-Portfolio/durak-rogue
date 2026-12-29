@@ -1,0 +1,11 @@
+[project]
+name = "durak-rogue"
+version = "0.14.0"
+description = "A roguelike take on the Russian card game Durak"
+requires-python = ">=3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "epic_end: real-time run at the end of each epic (T-01.1.3)",
+]
