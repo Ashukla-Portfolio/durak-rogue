@@ -87,3 +87,27 @@ def test_item_values_match_the_spec():
     expected = {"Common": 2, "Uncommon": 3, "Rare": 5, "Legendary": 8}
     for item in CATALOG.values():
         assert item.value == expected[item.rarity]
+
+
+# -- T-19.3.1: chips from cards beaten and taken --------------------------
+
+
+def test_chips_from_cards():
+    from durak_meta.economy import chips_from_cards
+
+    assert chips_from_cards(0, 0) == 0
+    assert chips_from_cards(3, 2) == 5
+    assert chips_from_cards(4, 0) == 4
+    assert chips_from_cards(0, 6) == 6
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_chips_from_a_real_match(seed):
+    # The engine's counts feed the chip rate directly (T-19.3.1 + T-19.3.4).
+    from durak_meta.economy import chips_from_cards
+
+    game = play_random_game(seed, 2)
+    st = game.state
+    chips = chips_from_cards(st.beaten[0], st.taken[0])
+    assert chips == st.beaten[0] + st.taken[0]
+    assert chips >= 0
