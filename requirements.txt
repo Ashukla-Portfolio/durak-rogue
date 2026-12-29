@@ -1,0 +1,6 @@
+# Durak Rogue dependency pins (T-01.1.2).
+# Python: CPython 3.14.10 (newest stable at the pinning date, A-05; see shell.nix).
+# The pinned shell environment is reproducible via `nix-shell` (shell.nix).
+pygame-ce==2.5.8
+pytest==9.1.1
+pytest-mock==3.17.0
