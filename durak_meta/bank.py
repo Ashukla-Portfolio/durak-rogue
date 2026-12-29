@@ -83,3 +83,31 @@ class Profile:
         """Read the record; FileNotFoundError when it does not exist."""
         with open(path) as handle:
             return cls.from_json(handle.read())
+
+    # -- T-22.1.2: deposits and withdrawals -------------------------------
+
+    def deposit(self, amount: int, path: str) -> None:
+        """Move chips from the wallet into the bank and save. The record
+        is only updated once the save succeeded, so a failed write leaves
+        the in-memory profile as it was (T-22.1.3)."""
+        if amount < 0:
+            raise BankError("a deposit cannot be negative")
+        if amount > self.wallet:
+            raise BankError("the wallet holds fewer chips than the deposit")
+        updated = Profile(
+            name=self.name, bank=self.bank + amount, wallet=self.wallet - amount
+        )
+        updated.save(path)
+        self.bank, self.wallet = updated.bank, updated.wallet
+
+    def withdraw(self, amount: int, path: str) -> None:
+        """Move chips from the bank into the wallet and save."""
+        if amount < 0:
+            raise BankError("a withdrawal cannot be negative")
+        if amount > self.bank:
+            raise BankError("the bank holds fewer chips than the withdrawal")
+        updated = Profile(
+            name=self.name, bank=self.bank - amount, wallet=self.wallet + amount
+        )
+        updated.save(path)
+        self.bank, self.wallet = updated.bank, updated.wallet

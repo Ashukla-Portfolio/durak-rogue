@@ -322,3 +322,37 @@ def test_save_leaves_no_temp_litter(tmp_path):
     path = str(tmp_path / "p.json")
     Profile(bank=1, wallet=2).save(path)
     assert sorted(os.listdir(tmp_path)) == ["p.json"]
+
+
+# -- T-22.1.2: deposit and withdraw -----------------------------------------
+
+
+def test_deposit_and_withdraw(tmp_path):
+    from durak_meta.bank import Profile
+
+    path = str(tmp_path / "p.json")
+    profile = Profile(bank=0, wallet=10)
+    profile.save(path)
+    profile.deposit(4, path)
+    assert (profile.bank, profile.wallet) == (4, 6)
+    assert Profile.load(path).bank == 4  # the save landed
+    profile.withdraw(4, path)
+    assert (profile.bank, profile.wallet) == (0, 10)
+    assert Profile.load(path).wallet == 10
+
+
+def test_deposit_withdraw_validation(tmp_path):
+    from durak_meta.bank import BankError, Profile
+
+    path = str(tmp_path / "p.json")
+    profile = Profile(bank=2, wallet=3)
+    profile.save(path)
+    with pytest.raises(BankError):
+        profile.deposit(-1, path)
+    with pytest.raises(BankError):
+        profile.deposit(4, path)  # the wallet holds 3
+    with pytest.raises(BankError):
+        profile.withdraw(3, path)  # the bank holds 2
+    assert (profile.bank, profile.wallet) == (2, 3)  # nothing moved
+    reloaded = Profile.load(path)
+    assert (reloaded.bank, reloaded.wallet) == (2, 3)
