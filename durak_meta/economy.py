@@ -97,3 +97,39 @@ def win_item_choice(rng, party_items, my_items=(), stacking=False, catalogue=Non
         others = [item for item in pool if item.id != random_pick.id]
         return random_pick, rng.choice(others)
     return rng.choice(eligible), random_pick
+
+
+# -- T-19.2.2: weighted item offers of distinct items -----------------------
+
+# First-estimate offer weights (module docstring): commons most common,
+# legendaries rarest.
+OFFER_WEIGHTS = {"Common": 4, "Uncommon": 3, "Rare": 2, "Legendary": 1}
+
+
+def _distinct_picks(rng, pool, weights, count):
+    """Pick count distinct items from pool, weighted (or uniformly when
+    weights is None), without replacement."""
+    remaining = list(pool)
+    left = list(weights) if weights is not None else None
+    picked = []
+    for _ in range(min(count, len(remaining))):
+        item = rng.choices(remaining, weights=left, k=1)[0]
+        picked.append(item)
+        index = remaining.index(item)
+        remaining.pop(index)
+        if left is not None:
+            left.pop(index)
+    return picked
+
+
+def victory_offer(rng, count=3, catalogue=None, exclude=()):
+    """The post-encounter reward (S-19.2, T-19.2.2): a victory offers
+    count distinct items weighted by rarity; the player keeps one for the
+    run. Deny pays the best one's value (T-37.1.2). exclude lists items
+    (or ids) that must not be offered - the run layer passes what it
+    holds when duplicates are not wanted."""
+    catalogue = CATALOG if catalogue is None else catalogue
+    exclude_ids = {item.id if hasattr(item, "id") else item for item in exclude}
+    pool = [item for item in catalogue.values() if item.id not in exclude_ids]
+    weights = [OFFER_WEIGHTS[item.rarity] for item in pool]
+    return _distinct_picks(rng, pool, weights, count)

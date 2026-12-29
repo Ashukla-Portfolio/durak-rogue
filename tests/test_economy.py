@@ -218,3 +218,43 @@ def test_win_item_choice_fallback_when_all_held():
     assert a.id != b.id  # distinct even in the fallback
     assert a.rarity in ("Common", "Legendary")
     assert b.rarity in ("Common", "Legendary")
+
+
+# -- T-19.2.2: weighted item offers of distinct items -----------------------
+
+
+def test_victory_offer_is_distinct_and_weighted():
+    import random
+    from collections import Counter
+
+    from durak_meta.economy import victory_offer
+
+    rng = random.Random(0)
+    offer = victory_offer(rng)
+    assert len(offer) == 3
+    assert len({item.id for item in offer}) == 3  # distinct
+
+    # Over many single-item offers the rarity mix follows the weights:
+    # commons outweigh legendaries.
+    counts = Counter()
+    rng = random.Random(1)
+    for _ in range(400):
+        for item in victory_offer(rng, count=1):
+            counts[item.rarity] += 1
+    assert counts["Common"] > counts["Legendary"]
+    assert counts["Uncommon"] > counts["Legendary"]
+
+
+def test_victory_offer_exclude():
+    import random
+
+    from durak_meta.economy import victory_offer
+    from durak_meta.items import CATALOG
+
+    rng = random.Random(2)
+    offer = victory_offer(rng, exclude=["peek", "snoop"])
+    assert all(item.id not in ("peek", "snoop") for item in offer)
+    # Excluding everything but one offers just that one.
+    rest = [item.id for item in CATALOG.values() if item.id != "peek"]
+    offer = victory_offer(rng, exclude=rest)
+    assert [item.id for item in offer] == ["peek"]
