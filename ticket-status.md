@@ -12,10 +12,10 @@ docs/manual-test-checklist.md.
 Rebuild note (Qwen-build branch): this file was imported from the v7.1-era delivery (GH/main
 lineage, unrelated history), so its RESOLVED marks and commit citations are aspirational here.
 On this branch the v14.1 rebuild restarts from the scaffold: E-01, E-02 and E-03 are genuinely
-RESOLVED (their code and checks live in this tree; see the E-01/E-02/E-03 notes), and the
-remaining imported marks are re-verified epic by epic as each is rebuilt. Tools the imported
-notes cite but this branch does not have yet (tools/boss_bench.py, tools/item_benchmark.py)
-wait on E-05/E-06.
+RESOLVED (their code and checks live in this tree; see the E-01/E-02/E-03 notes), and E-06 and
+E-07 are partially built (their sections say what is here and what waits). The remaining imported
+marks are re-verified epic by epic as each is rebuilt. Of the tools the imported notes cite,
+tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 
 | ID | Tier | Item | Status | Note |
 |---|---|---|---|---|
@@ -390,41 +390,41 @@ wait on E-05/E-06.
 | S-36.1 | Story | Every item measured alike | PARTIAL | The tool writes every figure as JSON (baseline + per item: seat-0 durak rate, delta, stalemates); the bands are set from Solgareth's results (T-36.1.2). |
 | T-36.1.1 | Task | The benchmark at 2 and 4 players | RESOLVED | tools/item_benchmark.py --players 2,4 --json; first run recorded at 200 games/item (deltas 2p: hand_me_down +0.137, undertow +0.107, poisoned_well +0.081, avalanche/heavy_pockets +0.076; last_trade -0.168, switch_hitter -0.082, puppeteer -0.076 hurt). |
 | T-36.1.2 | Task | Bands and rarities from the results | OPEN | Waits on Solgareth's results: python tools/item_benchmark.py --games 4000 --players 2,4 --workers N --json items.json. The tool exists on this branch. |
-| E-07 | Epic | Rewards, Economy & Bank | RESOLVED |  |
-| F-19 | Feature | Rewards and economy | RESOLVED |  |
-| S-19.1 | Story | Design decision for rewards and economy | RESOLVED | docs/decisions/S-19.1-rewards-and-economy.md. |
-| T-19.1.1 | Task | Commit the agreed decision document | RESOLVED | Commit 2f36dfc (v7.1). |
-| T-19.1.2 | Task | Record the approval line | RESOLVED | Approval recorded by Claude from your chat instruction (A-11); amend the line to review it yourself. Commit d1ab6eb (v7.1). |
-| T-19.1.3 | Task | Record the v8 amendment | RESOLVED | Commit c9486c6 (v8). |
-| S-19.2 | Story | Post-encounter reward | RESOLVED | Victory -> 1 of 3 items, kept for the run; 10 seeded runs played by clicks. |
-| T-19.2.1 | Task | Finishing order, places and victory in the engine | RESOLVED | Commit b4b8ae4 (v7.1). |
-| T-19.2.2 | Task | Weighted item offers of distinct items | RESOLVED |  |
-| T-19.2.3 | Task | Item offer after a victory; items carried and applied in the run | RESOLVED |  |
-| S-19.3 | Story | Currency and shop | RESOLVED | Chips never below zero across 100 scripted purchases. |
-| T-19.3.1 | Task | Chips earned from cards beaten and taken | RESOLVED | Commit 3a90b36 (v7.1). Commit a2620d6 (v8). |
-| T-19.3.2 | Task | Shop of 2 items between encounters | RESOLVED |  |
-| T-19.3.3 | Task | Match result screen with place, cards and chips | RESOLVED | Commit 6aeefbe (v7.1). Commit c804509 (v8). |
-| T-19.3.4 | Task | Count cards beaten and taken per seat | RESOLVED | Commit 7e6469e (v8). |
-| F-22 | Feature | Chip bank | RESOLVED |  |
-| S-22.1 | Story | Bank balance and transfers | RESOLVED | Crash at every write point of 100 deposits and 100 withdrawals: chips never lost or duplicated. |
-| T-22.1.1 | Task | Bank field in the profile record | RESOLVED | Commit 4b55273 (v7.1). |
-| T-22.1.2 | Task | Deposit and withdraw operations | RESOLVED | Commit 366c962 (v7.1). |
-| T-22.1.3 | Task | Crash-safe transfers | RESOLVED | Commit f4d8979 (v7.1). |
-| S-22.2 | Story | Bank on the run-start and shop screens | RESOLVED |  |
-| T-22.2.1 | Task | Run-start screen | RESOLVED | Commit 36a156d (v7.1). |
-| T-22.2.2 | Task | Bank panel widget | RESOLVED | Commit 8a00c87 (v7.1). |
-| T-22.2.3 | Task | Bank panel on the shop screen | RESOLVED | Commit b799101 (v7.1). |
-| T-22.2.4 | Task | Warn before a new run replaces a saved run that holds chips | RESOLVED | Commit 4a609c7 (v7.1). |
-| S-22.3 | Story | Bank screen in the main menu | RESOLVED |  |
-| T-22.3.1 | Task | Bank screen | RESOLVED | Commit 9944c57 (v7.1). |
-| T-22.3.2 | Task | Transfers against a saved run | RESOLVED | Commit 854c3b0 (v7.1). |
-| F-37 | Feature | Boss rewards and Deny (v14) | RESOLVED | Item values, Deny everywhere an item is given or offered, boss bonus chips and the win's choice. |
-| S-37.1 | Story | Item values and Deny | RESOLVED | Values 2, 3, 5, 8; Deny on the victory choice, free items, detours' prizes and boss wins (replacing Ignore); stores unchanged. |
-| T-37.1.1 | Task | Item values | RESOLVED | Commit 511b211 (v14). |
-| T-37.1.2 | Task | Deny everywhere an item is given or offered | RESOLVED | Commit 775efbf (v14). |
-| S-37.2 | Story | Boss rewards | RESOLVED | Bonus chips for surviving or winning a boss, shown with the sum; a win offers a party item or a Common/Legendary one, or Deny. |
-| T-37.2.1 | Task | Bonus chips | RESOLVED | Commit 9158f45 (v14). |
-| T-37.2.2 | Task | A win's item choice | RESOLVED | Commit b74f775 (v14). |
+| E-07 | Epic | Rewards, Economy & Bank | PARTIAL | The economy, bank and boss-reward logic is built and tested on this branch (durak_meta/economy.py, durak_meta/bank.py, the engine's outcome and counts); the screens wait on E-04 and the run-layer carry/discovery waits on E-05. |
+| F-19 | Feature | Rewards and economy | PARTIAL | Chips, shop, rewards and Deny are built as logic (economy.py over the engine's counts and outcome); the match-result screen waits on E-04, carrying items through the run waits on E-05. |
+| S-19.1 | Story | Design decision for rewards and economy | PLANNED | The decision document (docs/decisions/) is not on this rebuild branch; the imported RESOLVED mark belonged to the old delivery. |
+| T-19.1.1 | Task | Commit the agreed decision document | PLANNED | Waits for the document. |
+| T-19.1.2 | Task | Record the approval line | PLANNED | Waits for the document. |
+| T-19.1.3 | Task | Record the v8 amendment | PLANNED | Waits for the document. |
+| S-19.2 | Story | Post-encounter reward | PARTIAL | A victory offers 1 of 3 weighted distinct items (victory_offer) and the engine reports finishing order, places and victory (Game.outcome); carrying the kept item through the run waits on E-05, the reward screen on E-04. |
+| T-19.2.1 | Task | Finishing order, places and victory in the engine | RESOLVED | Game.outcome: the finishing order (seats out first, durak last), 1-based places, winner = first out (S-19.2), the durak; tested over real seeded games at 2 and 4 players, and it raises mid-game. |
+| T-19.2.2 | Task | Weighted item offers of distinct items | RESOLVED | victory_offer: 3 distinct items weighted by rarity (commons most common - a documented first-estimate weight); exclude keeps held items out; Deny over the offer pays the best one's value (T-37.1.2). |
+| T-19.2.3 | Task | Item offer after a victory; items carried and applied in the run | PARTIAL | The offer after a victory exists (victory_offer + deny_payout); carrying and applying items across the run waits on E-05 - the per-seat application machinery exists (register_items, E-06). |
+| S-19.3 | Story | Currency and shop | PARTIAL | Chips from beaten/taken cards, the two-item shop and the Deny payouts are built; the match-result screen (place, cards and chips) waits on E-04. |
+| T-19.3.1 | Task | Chips earned from cards beaten and taken | RESOLVED | chips_from_cards: one chip per card beaten and one per card taken, over the engine's per-seat counts (T-19.3.4). The old build's formula is not on this branch (its commits are missing), so the rate is a documented first-estimate assumption against the section-5 prices. |
+| T-19.3.2 | Task | Shop of 2 items between encounters | RESOLVED | shop_stock: 2 distinct items at the section-5 prices (3, 5, 8, 12); stores unchanged by Deny - no payout sits there. |
+| T-19.3.3 | Task | Match result screen with place, cards and chips | PLANNED | Waits on E-04; the data it shows exists (Game.outcome places, the beaten/taken counts, chips_from_cards). |
+| T-19.3.4 | Task | Count cards beaten and taken per seat | RESOLVED | GameState.beaten/.taken per seat, counted at the defend and take points; reconciled against the event log over real seeded games at 2 and 4 players. |
+| F-22 | Feature | Chip bank | PARTIAL | The bank balance, deposits, withdrawals and crash-safe transfers are built (durak_meta/bank.py); the bank screens wait on E-04 and transfers against a saved run on E-05. |
+| S-22.1 | Story | Bank balance and transfers | RESOLVED | Crash at every write point (mkstemp, the file fsync, the replace, the directory fsync) of 100 deposits and 100 withdrawals: the record on disk stays valid, bank + wallet stays conserved, no balance goes negative, no temp litter survives. |
+| T-22.1.1 | Task | Bank field in the profile record | RESOLVED | The Profile record carries the bank balance beside the run wallet; one JSON record, saved atomically. E-08 grows it into named profiles, unlocks and card backs. |
+| T-22.1.2 | Task | Deposit and withdraw operations | RESOLVED | deposit (wallet -> bank) and withdraw (bank -> wallet) with validation - no negatives, no overdraft - and the record updates only once the save landed. |
+| T-22.1.3 | Task | Crash-safe transfers | RESOLVED | Atomic write: temp file + fsync + os.replace + directory fsync, temp removed when a write fails; the crash-injection test covers every write point of 200 operations. |
+| S-22.2 | Story | Bank on the run-start and shop screens | PLANNED | UI content; waits on E-04 (and E-05 for the run-start screen's saved-run transfers). |
+| T-22.2.1 | Task | Run-start screen | PLANNED | Waits on E-04/E-05. |
+| T-22.2.2 | Task | Bank panel widget | PLANNED | Waits on E-04; the balance data exists (Profile.bank). |
+| T-22.2.3 | Task | Bank panel on the shop screen | PLANNED | Waits on E-04. |
+| T-22.2.4 | Task | Warn before a new run replaces a saved run that holds chips | PLANNED | Waits on E-04/E-05. |
+| S-22.3 | Story | Bank screen in the main menu | PLANNED | UI content; waits on E-04. |
+| T-22.3.1 | Task | Bank screen | PLANNED | Waits on E-04. |
+| T-22.3.2 | Task | Transfers against a saved run | PLANNED | Waits on E-04/E-05; the transfer operations exist (deposit/withdraw). |
+| F-37 | Feature | Boss rewards and Deny (v14) | RESOLVED | Item values, the Deny payout, boss bonus chips and the win's item choice are built and tested (durak_meta/economy.py); the boss fight itself and its screens wait on E-05/E-04. |
+| S-37.1 | Story | Item values and Deny | RESOLVED | Values 2, 3, 5, 8 from the catalogue (T-37.1.1); deny_payout is the one rule behind the victory choice, free items, detours' prizes and boss rewards - stores unchanged. Free items and detour prizes are run-layer content (E-05) that reuse it. |
+| T-37.1.1 | Task | Item values | RESOLVED | RARITY_VALUES in the catalogue (Common 2, Uncommon 3, Rare 5, Legendary 8); Item.value; pinned by a test over all 20 items. |
+| T-37.1.2 | Task | Deny everywhere an item is given or offered | RESOLVED | deny_payout: the value of the best item offered ("Deny: +N chips"), 0 for nothing; every offer function returns the items a Deny button covers. |
+| S-37.2 | Story | Boss rewards | RESOLVED | boss_bonus_chips pays 10 per opponent who finished below you plus 5 per item that opponent held (section 5's worked examples pinned: 20 and 105); a win offers the party's item or a Common/Legendary one, 50/50, or Deny for the better one's value. |
+| T-37.2.1 | Task | Bonus chips | RESOLVED | boss_bonus_chips over the engine's finishing order (T-19.2.1): surviving and winning both pay it; the durak (last) pays nothing; the never-finished seat raises. |
+| T-37.2.2 | Task | A win's item choice | RESOLVED | win_item_choice: one party item - never one you hold unless it stacks - or a random Common/Legendary, the rarity rolled 50/50; Deny pays the better one's value; a documented distinct fallback when every party item is held. |
 | E-08 | Epic | Meta-progression & Profiles | RESOLVED |  |
 | F-20 | Feature | Meta-progression | RESOLVED |  |
 | S-20.1 | Story | Design decision for meta-progression | RESOLVED | docs/decisions/S-20.1-meta-progression.md. |
