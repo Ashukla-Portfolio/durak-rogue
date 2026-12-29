@@ -111,3 +111,18 @@ def test_chips_from_a_real_match(seed):
     chips = chips_from_cards(st.beaten[0], st.taken[0])
     assert chips == st.beaten[0] + st.taken[0]
     assert chips >= 0
+
+
+# -- T-37.1.2: Deny everywhere an item is given or offered ----------------
+
+
+def test_deny_pays_the_best_item():
+    from durak_meta.economy import deny_payout
+    from durak_meta.items import CATALOG
+
+    common = CATALOG["peek"]  # value 2
+    legendary = CATALOG["open_book"]  # value 8
+    assert deny_payout([]) == 0
+    assert deny_payout([common]) == 2
+    assert deny_payout([common, legendary]) == 8
+    assert deny_payout([legendary, common]) == 8

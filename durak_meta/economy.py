@@ -27,3 +27,18 @@ def chips_from_cards(beaten: int, taken: int) -> int:
     """Chips a match earns (T-19.3.1): one chip per card beaten and one
     per card taken, from the engine's per-seat counts (T-19.3.4)."""
     return beaten + taken
+
+
+# -- T-37.1.2: Deny everywhere an item is given or offered ----------------
+
+
+def deny_payout(offers) -> int:
+    """Chips the Deny button pays (section 3, T-37.1.2): the value of the
+    best item offered ("Deny: +N chips"); 0 when nothing is offered.
+
+    Deny sits on the choice after a victory, free items, detours' prizes
+    and boss rewards; stores are unchanged - no payout there. Every
+    offer function below returns the items a Deny button would cover, so
+    this one payout rule serves them all.
+    """
+    return max((item.value for item in offers), default=0)
