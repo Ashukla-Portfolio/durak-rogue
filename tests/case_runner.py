@@ -42,7 +42,37 @@ def _check_deck(case: dict) -> None:
     )
     assert len(set(cards)) == len(cards), "deck has duplicate cards"
     shuffled = deck_mod.seeded_shuffle(cards, case.get("seed", 0))
-    assert sorted(shuffled) == sorted(cards), "shuffle lost or duplicated cards"
+    assert sorted(shuffled, key=str) == sorted(cards, key=str), (
+        "shuffle lost or duplicated cards"
+    )
+
+
+@check("deal")
+def _check_deal(case: dict) -> None:
+    """Initial deal invariants (T-03.2.1, T-03.3.1, T-03.4.1, S-03.4)."""
+    from durak_engine.events import state_hash
+    from durak_engine.game import Game
+    from durak_engine.state import check_conservation
+
+    players = case["players"]
+    seed = case["seed"]
+    game = Game(seed, players)
+    st = game.state
+    # Everyone holds the agreed hand size and the match is ready to lead.
+    assert all(len(h) == 6 for h in st.hands), "hands are not 6 cards"
+    assert st.phase == "lead"
+    assert 0 <= st.attacker < players
+    assert st.defender == (st.attacker + 1) % players, "defender is not the next seat"
+    assert st.trump_suit is not None, "no trump suit designated"
+    # The trump indicator sits at the deck bottom, or a player drew it.
+    in_hand = any(st.trump_card in h for h in st.hands)
+    assert (st.deck and st.deck[-1] is st.trump_card) or in_hand or st.trump_card is None
+    check_conservation(st)
+    # Determinism: the same seed deals the same match (T-03.1.3).
+    again = Game(seed, players)
+    assert state_hash(game.state) == state_hash(again.state), "same seed, different deal"
+    other = Game(seed + 1, players)
+    assert state_hash(game.state) != state_hash(other.state), "seeds collide"
 
 
 def load_case_files(directory: pathlib.Path | None = None) -> list[tuple[pathlib.Path, dict]]:

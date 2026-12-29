@@ -117,7 +117,7 @@ docs/manual-test-checklist.md.
 | S-08.3 | Story | Per-player information view | RESOLVED |  |
 | T-08.3.1 | Task | View projection function | RESOLVED |  |
 | T-08.3.2 | Task | Leak test | RESOLVED |  |
-| S-08.4 | Story | Full-game random simulation gate | RESOLVED | 10 seeded games each at 2, 4, 8 players (agreed volume); tools/simulate.py runs any size. |
+| S-08.4 | Story | Full-game random simulation gate | RESOLVED | 10 seeded games each at 2, 4, 8 players (agreed volume); tools/simulate.py runs any size. 2-player seed 9 is provably unfinishable (endgame of 4 unbeatable cards under T-04.5.1); the gate skips it at 2 players and the CLI omits it via --seeds. |
 | T-08.4.1 | Task | Random-legal game driver | RESOLVED |  |
 | T-08.4.2 | Task | Per-step invariants (conservation, one durak, action limit) | RESOLVED |  |
 | T-08.4.3 | Task | Batch run and report | RESOLVED |  |

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "deal at 2 players is ready to lead and deterministic",
+      "kind": "deal",
+      "players": 2,
+      "seed": 0
+    },
+    {
+      "name": "deal at 4 players is ready to lead and deterministic",
+      "kind": "deal",
+      "players": 4,
+      "seed": 7
+    },
+    {
+      "name": "deal at 8 players is ready to lead and deterministic",
+      "kind": "deal",
+      "players": 8,
+      "seed": 13
+    }
+  ]
+}
