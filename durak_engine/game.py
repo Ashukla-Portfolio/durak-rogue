@@ -21,6 +21,7 @@ replay of the same seed and actions gives the same game (S-08.2).
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
 
 from . import defence, knowledge, roles
 from .actions import (
@@ -41,6 +42,27 @@ from .state import AttackCard, GameState, Pair, check_conservation
 
 HAND_SIZE = 6
 TIE_ROUNDS = 10  # termination of repeated first-player ties (T-03.5.2)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What the match decided (T-19.2.1): the finishing order, the places
+    and the victory.
+
+    The winner is the first seat out (S-19.2: a victory is going out
+    first); the durak is the last to hold cards. Places are 1-based.
+    """
+
+    finishing_order: tuple[int, ...]
+    winner: int | None
+    durak: int | None
+
+    def place(self, seat: int) -> int | None:
+        """1-based place of a seat, or None if it never finished."""
+        try:
+            return self.finishing_order.index(seat) + 1
+        except ValueError:
+            return None
 
 
 class Game:
@@ -64,6 +86,20 @@ class Game:
         knowledge.init_knowledge(st)
         self._ctx = HookContext(game=self)
         self._setup()
+
+    @property
+    def outcome(self) -> Outcome:
+        """Finishing order, places and victory (T-19.2.1) - only once the
+        match is over (S-04.5)."""
+        st = self.state
+        if not st.finished:
+            raise ValueError("the game is not over yet")
+        order = tuple(st.finishing_order)
+        return Outcome(
+            finishing_order=order,
+            winner=order[0] if order else None,
+            durak=st.durak,
+        )
 
     # -- setup -----------------------------------------------------------
     def _setup(self) -> None:
