@@ -291,3 +291,34 @@ def test_shop_stock_exclude_and_count():
     stock = shop_stock(rng, count=3, exclude=["peek"])
     assert len(stock) == 3
     assert all(item.id != "peek" for item, _ in stock)
+
+
+# -- T-22.1.1: the bank field in the profile record -------------------------
+
+
+def test_profile_roundtrip(tmp_path):
+    from durak_meta.bank import Profile
+
+    path = str(tmp_path / "p.json")
+    Profile(name="Ana", bank=12, wallet=5).save(path)
+    loaded = Profile.load(path)
+    assert (loaded.name, loaded.bank, loaded.wallet) == ("Ana", 12, 5)
+
+
+def test_profile_defaults_and_missing(tmp_path):
+    from durak_meta.bank import Profile
+
+    profile = Profile()
+    assert (profile.name, profile.bank, profile.wallet) == ("Player", 0, 0)
+    with pytest.raises(FileNotFoundError):
+        Profile.load(str(tmp_path / "nope.json"))
+
+
+def test_save_leaves_no_temp_litter(tmp_path):
+    import os
+
+    from durak_meta.bank import Profile
+
+    path = str(tmp_path / "p.json")
+    Profile(bank=1, wallet=2).save(path)
+    assert sorted(os.listdir(tmp_path)) == ["p.json"]
