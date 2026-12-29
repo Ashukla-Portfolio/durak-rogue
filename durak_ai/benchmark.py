@@ -79,7 +79,7 @@ class BenchResult:
 
 
 def _play_one(job) -> dict:
-    seed, n_players, seat0_kind, other_kind, knowing = job
+    seed, n_players, seat0_kind, other_kind, knowing, bus_factory = job
     agents = []
     for seat in range(n_players):
         s = seed * 31 + seat * 7 + 1
@@ -90,6 +90,8 @@ def _play_one(job) -> dict:
             agents.append(RandomAgent(seed=s))
     controllers = [AIController(a) for a in agents]
     bus = open_book_bus() if knowing else None
+    if bus_factory is not None:
+        bus = bus_factory(seed)
     try:
         game = Match(seed, n_players, controllers, bus=bus).run()
     except StalemateError:
@@ -113,10 +115,15 @@ def run_benchmark(
     seed_start: int = 0,
     workers: int = 1,
     knowing: bool = False,
+    bus_factory=None,
 ) -> BenchResult:
-    """Run `games` seeded matches and aggregate the durak rates."""
+    """Run `games` seeded matches and aggregate the durak rates.
+
+    `bus_factory(seed) -> HookBus` attaches a custom bus (items, T-36.1.1)
+    instead of the Open Book knowledge; the caller owns the wiring so
+    durak_ai never imports the meta game (import boundary)."""
     jobs = [
-        (seed_start + i, n_players, seat0, opponents, knowing)
+        (seed_start + i, n_players, seat0, opponents, knowing, bus_factory)
         for i in range(games)
     ]
     if workers > 1:

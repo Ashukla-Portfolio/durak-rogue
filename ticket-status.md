@@ -361,35 +361,35 @@ wait on E-05/E-06.
 | T-34.2.4 | Task | Parties tuned from the results | OPEN | Waits on Solgareth's results: python tools/boss_bench.py --games 2000 --workers N --json parties.json (about 18 minutes on 2 cores). |
 | S-34.3 | Story | The fight | RESOLVED | The pre-fight screen names the party only; seats show every item; results say Won, Survived or Lost. |
 | T-34.3.1 | Task | Before and during the fight | RESOLVED | Commit 54200c0 (v14). |
-| E-06 | Epic | Modifiers & Relics | PARTIAL | Waits on T-36.1.2 (bands and rarities from Solgareth's item_benchmark results). |
-| F-18 | Feature | Modifier and relic system | RESOLVED |  |
-| S-18.1 | Story | Design decision for modifiers and relics | RESOLVED | docs/decisions/S-18.1-modifiers-and-relics.md (calibrated roster). |
-| T-18.1.1 | Task | Commit the agreed decision document | RESOLVED | Models A/B/C; A chosen. Commit 463895d (v7.1). |
-| T-18.1.2 | Task | Record the approval line | RESOLVED | Approval recorded by Claude from your chat instruction (A-11); amend the line to review it yourself. Commit 9f0f501 (v7.1). |
-| T-18.1.3 | Task | Record the v8 amendment | RESOLVED | Commit 5ea43b7 (v8). |
-| S-18.2 | Story | Engine hook points | RESOLVED | 0 regressions without items; each hook fires once per occurrence. |
-| T-18.2.1 | Task | Define the rule-hook interface with standard-rule defaults | RESOLVED |  |
-| T-18.2.2 | Task | Call the hooks from setup, cap, beat, pile-on, transfer, take, draw and turn end | RESOLVED |  |
-| S-18.3 | Story | Modifier content set | RESOLVED | 41 items; 11 start locked. |
-| T-18.3.1 | Task | Item catalogue as data (41 items in four rarities) | RESOLVED | Commit 4c573e1 (v7.1). Commit 79ecf84 (v8). |
-| T-18.3.2 | Task | Item effects for the player's seat and at run level | RESOLVED | Commit 4c4ca08 (v7.1). Commit 23d511e (v8). |
-| T-18.3.3 | Task | Behaviour test for each item | RESOLVED | Commit 012104e (v7.1). |
-| T-18.3.4 | Task | Measure item power and calibrate rarities | RESOLVED | 40 rated items in their bands (docs/item-power.md); the Compass is not measured (v8). Re-run at v8: identical rates; the report no longer lists the Compass (fix 5e80b22). Commit ef895c1 (v7.1). Commit 3593f76 (v8). |
-| T-18.3.5 | Task | Re-measure the rank-adding items (v9) | RESOLVED | Small Change and Penny Ante to Uncommon, Loose Rules to Rare (docs/item-power.md, entry 6). Commit ed3b953 (v9). |
-| S-18.4 | Story | Modifier display and selection UI | RESOLVED | Automated by event injection; checklist #9 and #13 for feel. |
-| T-18.4.1 | Task | Show held items during a match | RESOLVED |  |
-| T-18.4.2 | Task | Item choice screen (choose 1 of 3) | RESOLVED |  |
-| S-18.5 | Story | Items held by opponent seats | RESOLVED | Items on several seats act for their holders; with items on the player alone, games are unchanged. |
-| T-18.5.1 | Task | Per-seat item hooks | RESOLVED | Commit 968f032 (v8). |
-| T-18.5.2 | Task | Opponents' items shown at their seats | RESOLVED | Commit 80ed126 (v8). |
-| F-35 | Feature | Twenty hand items (v14) | RESOLVED | 61 items; each new item tested held by the player and by an opponent. |
-| S-35.1 | Story | The 20 items in the catalogue | RESOLVED | The 20 in the catalogue, found in offers, stores, free items and detours like any item. |
-| T-35.1.1 | Task | 61 items in the catalogue | RESOLVED | Commit ee600f0 (v14). |
-| T-35.1.2 | Task | A behaviour test for each new item | RESOLVED | Commit 9c64f63 (v14). |
-| F-36 | Feature | One power budget (v14) | PARTIAL | The benchmark measures every item at 2 and 4 players; bands wait on Solgareth's items.json (T-36.1.2). |
-| S-36.1 | Story | Every item measured alike | PARTIAL | tools/item_benchmark.py --players 2,4 writes every figure as JSON (about 24 minutes on 2 cores); the bands are set from Solgareth's results (T-36.1.2). |
-| T-36.1.1 | Task | The benchmark at 2 and 4 players | RESOLVED | Commit de3f7c1 (v14). |
-| T-36.1.2 | Task | Bands and rarities from the results | OPEN | Waits on Solgareth's results: python tools/item_benchmark.py --games 4000 --players 2,4 --workers N --json items.json (about 24 minutes on 2 cores). |
+| E-06 | Epic | Modifiers & Relics | PARTIAL | The 20 hand items are built and tested on this branch (durak_meta/items.py); the power bands wait on T-36.1.2 (Solgareth's item_benchmark results). |
+| F-18 | Feature | Modifier and relic system | PARTIAL | The hook system and per-seat effects are rebuilt here (S-18.2, S-18.5); the 41-item catalogue spec does not exist on this branch (S-18.3 waits for the workplan artifact). |
+| S-18.1 | Story | Design decision for modifiers and relics | PLANNED | The decision document (docs/decisions/) is not on this rebuild branch; the imported RESOLVED mark belonged to the old delivery. |
+| T-18.1.1 | Task | Commit the agreed decision document | PLANNED | Waits for the document. |
+| T-18.1.2 | Task | Record the approval line | PLANNED | Waits for the document. |
+| T-18.1.3 | Task | Record the v8 amendment | PLANNED | Waits for the document. |
+| S-18.2 | Story | Engine hook points | RESOLVED | Rebuilt in E-02: 17 hook points with standard-rule defaults; 0 regressions without items (the 78-test engine+AI suite is unchanged); each hook fires once per occurrence. |
+| T-18.2.1 | Task | Define the rule-hook interface with standard-rule defaults | RESOLVED | HookBus + HookContext (show/swap/give/extra_draw meta-ops on the game's seeded stream). |
+| T-18.2.2 | Task | Call the hooks from setup, cap, beat, pile-on, transfer, take, draw and turn end | RESOLVED | game.py fires every point; covered by the engine suite. |
+| S-18.3 | Story | Modifier content set | PLANNED | The 41-item catalogue spec is not on this branch (the imported mark belonged to the old delivery); needed for the band work (T-36.1.2). The 20 hand items (F-35) are built. |
+| T-18.3.1 | Task | Item catalogue as data (41 items in four rarities) | PLANNED | Waits for the catalogue spec. |
+| T-18.3.2 | Task | Item effects for the player's seat and at run level | PLANNED | Waits for the catalogue spec; the per-seat effect machinery exists (register_items). |
+| T-18.3.3 | Task | Behaviour test for each item | PLANNED | Waits for the catalogue; the 20 hand items are tested (tests/test_items.py). |
+| T-18.3.4 | Task | Measure item power and calibrate rarities | PLANNED | tools/item_benchmark.py measures power (T-36.1.1); calibration waits on Solgareth's results. |
+| T-18.3.5 | Task | Re-measure the rank-adding items (v9) | PLANNED | Waits for the rank-adding items (v9 content, not on this branch). |
+| S-18.4 | Story | Modifier display and selection UI | PLANNED | UI content; waits on E-04. |
+| T-18.4.1 | Task | Show held items during a match | PLANNED | Waits on E-04. |
+| T-18.4.2 | Task | Item choice screen (choose 1 of 3) | PLANNED | Waits on E-04. |
+| S-18.5 | Story | Items held by opponent seats | RESOLVED | Rebuilt here: register_items attaches per seat; the soak plays seeded games with items on both seats (and all 20 on one seat) - conservation, knowledge consistency, identical replays. |
+| T-18.5.1 | Task | Per-seat item hooks | RESOLVED | register_items(bus, holdings): each seat's items register their own handlers on the game's bus. |
+| T-18.5.2 | Task | Opponents' items shown at their seats | PLANNED | UI display; waits on E-04. |
+| F-35 | Feature | Twenty hand items (v14) | RESOLVED | Built on this branch: durak_meta/items.py - the 20 items of durak-rogue.md section 2 as data + per-seat hook handlers. Each item tested held by the player and by an opponent. |
+| S-35.1 | Story | The 20 items in the catalogue | PARTIAL | Catalogue and effects done (20 items, five per rarity, Deny values 2/3/5/8, strength points 1-4); finding them in offers, stores, free items and detours is run-layer content (E-05). |
+| T-35.1.1 | Task | 61 items in the catalogue | PARTIAL | The 20 hand items are in the catalogue (durak_meta/items.py); the pre-existing 41-item catalogue spec is not on this branch (see S-18.3). |
+| T-35.1.2 | Task | A behaviour test for each new item | RESOLVED | tests/test_items.py: all 20 items x held by the player and by an opponent, catalogue shape, and a 12-game soak (conservation, knowledge consistency, identical replays; all 12 finished). |
+| F-36 | Feature | One power budget (v14) | PARTIAL | tools/item_benchmark.py measures every item alike at 2 and 4 players; bands wait on Solgareth's items.json (T-36.1.2). |
+| S-36.1 | Story | Every item measured alike | PARTIAL | The tool writes every figure as JSON (baseline + per item: seat-0 durak rate, delta, stalemates); the bands are set from Solgareth's results (T-36.1.2). |
+| T-36.1.1 | Task | The benchmark at 2 and 4 players | RESOLVED | tools/item_benchmark.py --players 2,4 --json; first run recorded at 200 games/item (deltas 2p: hand_me_down +0.137, undertow +0.107, poisoned_well +0.081, avalanche/heavy_pockets +0.076; last_trade -0.168, switch_hitter -0.082, puppeteer -0.076 hurt). |
+| T-36.1.2 | Task | Bands and rarities from the results | OPEN | Waits on Solgareth's results: python tools/item_benchmark.py --games 4000 --players 2,4 --workers N --json items.json. The tool exists on this branch. |
 | E-07 | Epic | Rewards, Economy & Bank | RESOLVED |  |
 | F-19 | Feature | Rewards and economy | RESOLVED |  |
 | S-19.1 | Story | Design decision for rewards and economy | RESOLVED | docs/decisions/S-19.1-rewards-and-economy.md. |

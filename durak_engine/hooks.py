@@ -96,6 +96,12 @@ class HookContext:
         self.state.hands[to].append(card)
         self.game._log("give", frm=frm, to=to, card=str(card))
 
+    def swap_hands(self, seat_a: int, seat_b: int) -> None:
+        """Exchange two seats' whole hands (Grand Larceny)."""
+        ha, hb = self.state.hands[seat_a], self.state.hands[seat_b]
+        ha[:], hb[:] = hb[:], ha[:]
+        self.game._log("swap_hands", seat_a=seat_a, seat_b=seat_b)
+
     def extra_draw(self, seat: int, count: int) -> None:
         """Draw `count` cards from the deck into a hand (fires draw hooks
         through the game so see-items still see them)."""
