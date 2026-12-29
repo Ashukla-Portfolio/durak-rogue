@@ -74,3 +74,16 @@ def test_counts_start_at_zero():
     game = Game(seed=7, n_players=4)
     assert game.state.beaten == [0, 0, 0, 0]
     assert game.state.taken == [0, 0, 0, 0]
+
+
+# -- T-37.1.1: item values ------------------------------------------------
+
+
+def test_item_values_match_the_spec():
+    # Section 1: Common 2, Uncommon 3, Rare 5, Legendary 8 - the Deny
+    # button pays the value (of the best item offered).
+    from durak_meta.items import CATALOG
+
+    expected = {"Common": 2, "Uncommon": 3, "Rare": 5, "Legendary": 8}
+    for item in CATALOG.values():
+        assert item.value == expected[item.rarity]
