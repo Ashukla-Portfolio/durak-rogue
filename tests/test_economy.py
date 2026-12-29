@@ -157,3 +157,64 @@ def test_boss_bonus_requires_the_seat_to_finish():
 
     with pytest.raises(ValueError):
         boss_bonus_chips([0, 1], 5, {})
+
+
+# -- T-37.2.2: a boss win's item choice -------------------------------------
+
+
+def test_win_item_choice_shape():
+    import random
+
+    from durak_meta.economy import win_item_choice
+    from durak_meta.items import CATALOG
+
+    rng = random.Random(0)
+    party = [CATALOG["peek"], CATALOG["open_book"]]
+    a, b = win_item_choice(rng, party)
+    assert a in party  # the party's pick
+    assert b.rarity in ("Common", "Legendary")  # the 50/50 pick
+
+
+def test_win_item_choice_never_offers_a_held_party_item():
+    import random
+
+    from durak_meta.economy import win_item_choice
+    from durak_meta.items import CATALOG
+
+    rng = random.Random(1)
+    party = [CATALOG["peek"], CATALOG["snoop"]]
+    mine = [CATALOG["peek"]]
+    for _ in range(20):
+        a, _b = win_item_choice(rng, party, my_items=mine)
+        assert a.id == "snoop"  # peek is held, so only snoop is eligible
+    # With stacking the held item is eligible again.
+    seen = set()
+    for _ in range(50):
+        a, _b = win_item_choice(rng, party, my_items=mine, stacking=True)
+        seen.add(a.id)
+    assert seen == {"peek", "snoop"}
+
+
+def test_win_item_choice_deny_pays_the_better():
+    import random
+
+    from durak_meta.economy import deny_payout, win_item_choice
+    from durak_meta.items import CATALOG
+
+    rng = random.Random(2)
+    a, b = win_item_choice(rng, [CATALOG["open_book"]])  # a Legendary party item
+    assert a.id == "open_book"
+    assert deny_payout([a, b]) == max(a.value, b.value)
+
+
+def test_win_item_choice_fallback_when_all_held():
+    import random
+
+    from durak_meta.economy import win_item_choice
+    from durak_meta.items import CATALOG
+
+    rng = random.Random(3)
+    a, b = win_item_choice(rng, [CATALOG["peek"]], my_items=list(CATALOG.values()))
+    assert a.id != b.id  # distinct even in the fallback
+    assert a.rarity in ("Common", "Legendary")
+    assert b.rarity in ("Common", "Legendary")

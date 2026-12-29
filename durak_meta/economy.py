@@ -20,6 +20,8 @@ Revisit both when the workplan artifacts land.
 
 from __future__ import annotations
 
+from .items import CATALOG
+
 # -- T-19.3.1: chips from cards beaten and taken --------------------------
 
 
@@ -71,3 +73,27 @@ def boss_bonus_chips(finishing_order, my_seat, items_held) -> int:
         BONUS_PER_BELOW * len(below)
         + BONUS_PER_ITEM * sum(items_held.get(seat, 0) for seat in below)
     )
+
+
+# -- T-37.2.2: a boss win's item choice -------------------------------------
+
+
+def win_item_choice(rng, party_items, my_items=(), stacking=False, catalogue=None):
+    """The two items a boss win offers (section 3, T-37.2.2).
+
+    One is the party's - picked at random from its items, never one you
+    hold unless it stacks - and one is a random Common or Legendary item,
+    the rarity decided 50/50. Deny pays the better one's value
+    (deny_payout). When no party item is eligible (you hold them all and
+    it does not stack), both offers come from the rarity pool, distinct.
+    """
+    catalogue = CATALOG if catalogue is None else catalogue
+    held = {item.id for item in my_items}
+    eligible = [item for item in party_items if stacking or item.id not in held]
+    rarity = rng.choice(("Common", "Legendary"))  # 50/50 (section 3)
+    pool = [item for item in catalogue.values() if item.rarity == rarity]
+    random_pick = rng.choice(pool)
+    if not eligible:
+        others = [item for item in pool if item.id != random_pick.id]
+        return random_pick, rng.choice(others)
+    return rng.choice(eligible), random_pick
