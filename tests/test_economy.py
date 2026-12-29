@@ -356,3 +356,68 @@ def test_deposit_withdraw_validation(tmp_path):
     assert (profile.bank, profile.wallet) == (2, 3)  # nothing moved
     reloaded = Profile.load(path)
     assert (reloaded.bank, reloaded.wallet) == (2, 3)
+
+
+# -- T-22.1.3: crash-safe transfers ------------------------------------------
+
+
+def test_crash_at_every_write_point_conserves_chips(tmp_path):
+    # S-22.1: a crash at every write point of 100 deposits and 100
+    # withdrawals - chips never lost or duplicated. The write points of
+    # Profile.save: mkstemp (before any write), the file fsync, the
+    # replace, and the directory fsync (after it).
+    import os
+    from unittest import mock
+
+    from durak_meta import bank as bank_module
+    from durak_meta.bank import Profile
+
+    path = str(tmp_path / "p.json")
+    Profile(name="Player", bank=7, wallet=5).save(path)
+    total = 12
+
+    class InjectedCrash(BaseException):
+        pass
+
+    def crash_at(point):
+        if point == "mkstemp":
+            return mock.patch.object(
+                bank_module.tempfile, "mkstemp", side_effect=InjectedCrash
+            )
+        if point == "fsync_file":
+            # The file fsync fails: the temp write is removed, the old
+            # record stays.
+            return mock.patch.object(
+                bank_module.os, "fsync", side_effect=[InjectedCrash()]
+            )
+        if point == "replace":
+            return mock.patch.object(
+                bank_module.os, "replace", side_effect=InjectedCrash
+            )
+        # fsync_dir: the file fsync succeeds, the directory fsync fails -
+        # the replace already landed, so the new record is on disk.
+        return mock.patch.object(
+            bank_module.os, "fsync", side_effect=[None, InjectedCrash()]
+        )
+
+    points = ["mkstemp", "fsync_file", "replace", "fsync_dir"]
+    for step in range(200):  # 100 deposits and 100 withdrawals (S-22.1)
+        point = points[step % 4]
+        # Only the fsync_dir point lets the write land, and those steps
+        # are every fourth - so the direction cycles in blocks of four to
+        # keep the landed operations alternating and the balances
+        # oscillating instead of draining.
+        profile = Profile.load(path)  # a fresh process sees the disk
+        operation = profile.deposit if (step % 8) < 4 else profile.withdraw
+        with crash_at(point):
+            try:
+                operation(1, path)
+            except InjectedCrash:
+                pass
+        # Restart: the record on disk is valid and the chips conserved.
+        reloaded = Profile.load(path)
+        assert reloaded.name == "Player"
+        assert reloaded.bank + reloaded.wallet == total
+        assert reloaded.bank >= 0 and reloaded.wallet >= 0
+    # No temp litter survived the run.
+    assert sorted(os.listdir(tmp_path)) == ["p.json"]
