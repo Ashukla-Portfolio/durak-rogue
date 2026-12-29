@@ -126,3 +126,34 @@ def test_deny_pays_the_best_item():
     assert deny_payout([common]) == 2
     assert deny_payout([common, legendary]) == 8
     assert deny_payout([legendary, common]) == 8
+
+
+# -- T-37.2.1: boss bonus chips ---------------------------------------------
+
+
+def test_boss_bonus_matches_the_spec_examples():
+    from durak_meta.economy import boss_bonus_chips
+
+    # Section 5: a win against the tier-1 duel (1 opponent, 2 items)
+    # pays 20; against a 7-opponent horde carrying 7 items, 105.
+    assert boss_bonus_chips([0, 1], 0, {1: 2}) == 10 * 1 + 5 * 2
+    horde = [0] + list(range(1, 8))
+    assert boss_bonus_chips(horde, 0, {s: 1 for s in range(1, 8)}) == 10 * 7 + 5 * 7
+
+
+def test_boss_bonus_surviving_and_winning():
+    from durak_meta.economy import boss_bonus_chips
+
+    # Surviving in second of three: one opponent (the durak) below.
+    assert boss_bonus_chips([1, 0, 2], 0, {1: 1, 2: 3}) == 10 + 5 * 3
+    # Winning: every opponent finished below.
+    assert boss_bonus_chips([0, 1, 2], 0, {1: 2, 2: 0}) == 10 * 2 + 5 * 2
+    # The durak sits last: nobody finished below.
+    assert boss_bonus_chips([1, 0, 2], 2, {0: 4, 1: 1}) == 0
+
+
+def test_boss_bonus_requires_the_seat_to_finish():
+    from durak_meta.economy import boss_bonus_chips
+
+    with pytest.raises(ValueError):
+        boss_bonus_chips([0, 1], 5, {})

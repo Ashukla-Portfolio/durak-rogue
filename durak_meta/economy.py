@@ -42,3 +42,32 @@ def deny_payout(offers) -> int:
     this one payout rule serves them all.
     """
     return max((item.value for item in offers), default=0)
+
+
+# -- T-37.2.1: boss bonus chips --------------------------------------------
+
+# Section 3: 10 for each opponent who finished below you, plus 5 for each
+# item that opponent held.
+BONUS_PER_BELOW = 10
+BONUS_PER_ITEM = 5
+
+
+def boss_bonus_chips(finishing_order, my_seat, items_held) -> int:
+    """Bonus chips for a boss fight (section 3, T-37.2.1).
+
+    finishing_order is the engine's outcome order - seats out first, the
+    durak last (T-19.2.1); the opponents who finished below you are the
+    seats after you in that order. items_held maps seat -> items held at
+    the end of the fight. Surviving and winning both pay this; a win
+    additionally offers the item choice (T-37.2.2). Section 5's worked
+    examples: a win against the tier-1 duel (1 opponent, 2 items) pays
+    20; against a 7-opponent horde carrying 7 items, 105.
+    """
+    order = list(finishing_order)
+    if my_seat not in order:
+        raise ValueError("the seat never finished the fight")
+    below = order[order.index(my_seat) + 1:]
+    return (
+        BONUS_PER_BELOW * len(below)
+        + BONUS_PER_ITEM * sum(items_held.get(seat, 0) for seat in below)
+    )
