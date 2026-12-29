@@ -258,3 +258,36 @@ def test_victory_offer_exclude():
     rest = [item.id for item in CATALOG.values() if item.id != "peek"]
     offer = victory_offer(rng, exclude=rest)
     assert [item.id for item in offer] == ["peek"]
+
+
+# -- T-19.3.2: the shop between encounters ----------------------------------
+
+
+def test_shop_stock_two_priced_items():
+    import random
+
+    from durak_meta.economy import RARITY_PRICES, shop_stock
+
+    rng = random.Random(0)
+    stock = shop_stock(rng)
+    assert len(stock) == 2
+    assert len({item.id for item, _ in stock}) == 2  # distinct
+    for item, price in stock:
+        assert price == RARITY_PRICES[item.rarity]
+    # Section 5: prices 3, 5, 8, 12; Deny values 2, 3, 5, 8 are about
+    # two thirds of them.
+    assert sorted(RARITY_PRICES.values()) == [3, 5, 8, 12]
+    from durak_meta.items import RARITY_VALUES
+
+    assert sorted(RARITY_VALUES.values()) == [2, 3, 5, 8]
+
+
+def test_shop_stock_exclude_and_count():
+    import random
+
+    from durak_meta.economy import shop_stock
+
+    rng = random.Random(1)
+    stock = shop_stock(rng, count=3, exclude=["peek"])
+    assert len(stock) == 3
+    assert all(item.id != "peek" for item, _ in stock)

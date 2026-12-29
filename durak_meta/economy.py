@@ -133,3 +133,23 @@ def victory_offer(rng, count=3, catalogue=None, exclude=()):
     pool = [item for item in catalogue.values() if item.id not in exclude_ids]
     weights = [OFFER_WEIGHTS[item.rarity] for item in pool]
     return _distinct_picks(rng, pool, weights, count)
+
+
+# -- T-19.3.2: the shop between encounters ----------------------------------
+
+# Shop prices by rarity (section 5): Deny values (2, 3, 5, 8) are about
+# two thirds of these, so buying back what you turned down costs more.
+RARITY_PRICES = {"Common": 3, "Uncommon": 5, "Rare": 8, "Legendary": 12}
+
+
+def shop_stock(rng, count=2, catalogue=None, exclude=()):
+    """The shop between encounters (S-19.3, T-19.3.2): count distinct
+    items with their prices (section 5: 3, 5, 8, 12). Stores are
+    unchanged by Deny - no payout option sits here - and the stock is
+    uniform over distinct items (documented assumption; the ticket only
+    fixes the count and the prices). Returns (item, price) pairs."""
+    catalogue = CATALOG if catalogue is None else catalogue
+    exclude_ids = {item.id if hasattr(item, "id") else item for item in exclude}
+    pool = [item for item in catalogue.values() if item.id not in exclude_ids]
+    picked = _distinct_picks(rng, pool, None, count)
+    return [(item, RARITY_PRICES[item.rarity]) for item in picked]
