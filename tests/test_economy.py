@@ -43,3 +43,34 @@ def test_outcome_places_and_victory(seed, n_players):
     # The durak sits last (or there is no durak when everyone got out).
     if outcome.durak is not None:
         assert outcome.place(outcome.durak) == n_players
+
+
+# -- T-19.3.4: cards beaten and taken per seat ---------------------------
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+@pytest.mark.parametrize("n_players", [2, 4])
+def test_beaten_and_taken_counts_match_the_log(seed, n_players):
+    game = play_random_game(seed, n_players)
+    st = game.state
+    assert len(st.beaten) == n_players
+    assert len(st.taken) == n_players
+    defend_events = [e for e in game.events if e["type"] == "defend"]
+    take_events = [e for e in game.events if e["type"] == "take"]
+    # Every defence card beats one attack for its player; every take logs
+    # its card count for the taker (T-19.3.4).
+    for seat in range(n_players):
+        assert st.beaten[seat] == sum(1 for e in defend_events if e["seat"] == seat)
+        assert st.taken[seat] == sum(
+            e["count"] for e in take_events if e["seat"] == seat
+        )
+    # A played match beats and takes cards.
+    assert sum(st.beaten) + sum(st.taken) > 0
+
+
+def test_counts_start_at_zero():
+    from durak_engine.game import Game
+
+    game = Game(seed=7, n_players=4)
+    assert game.state.beaten == [0, 0, 0, 0]
+    assert game.state.taken == [0, 0, 0, 0]

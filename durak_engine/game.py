@@ -81,6 +81,8 @@ class Game:
             n_players=n_players,
             total_cards=deck_size(n_players),
             hands=[[] for _ in range(n_players)],
+            beaten=[0] * n_players,
+            taken=[0] * n_players,
         )
         self.state = st
         knowledge.init_knowledge(st)
@@ -365,6 +367,7 @@ class Game:
         pair.defender = seat
         st.defended_count += 1
         st.has_defended = True
+        st.beaten[seat] += 1  # T-19.3.4: the defender beat this attack
         self._log("defend", seat=seat, card=str(card), target=action.target)
         self._fire(
             "card_beaten",
@@ -393,6 +396,7 @@ class Game:
         cards = [p.attack.card for p in st.pairs]
         cards += [p.defence for p in st.pairs if p.defence is not None]
         taken = defence.take_all(st, seat)
+        st.taken[seat] += taken  # T-19.3.4: cards taken into the taker's hand
         for card in cards:
             self._note_hand_change(seat, card)
         self._log("take", seat=seat, count=taken, cards=[str(c) for c in cards])

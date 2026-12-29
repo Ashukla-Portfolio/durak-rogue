@@ -64,6 +64,8 @@ class GameState:
     finished: bool = False
     durak: int | None = None
     finishing_order: list[int] = field(default_factory=list)
+    beaten: list[int] = field(default_factory=list)  # cards beaten per seat (T-19.3.4)
+    taken: list[int] = field(default_factory=list)  # cards taken into hand per seat (T-19.3.4)
 
     # -- helpers ---------------------------------------------------------
     def hand(self, seat: int) -> list[Card]:
