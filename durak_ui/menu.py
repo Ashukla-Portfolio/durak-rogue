@@ -31,6 +31,9 @@ class MainMenuScreen:
             self.message = "Runs arrive with E-05 (run & encounter structure)."
         elif name == "quick_play":
             self.app.switch(SetupScreen(self.app, on_back=self.back_here))
+        elif name == "options":
+            from durak_ui.options_screen import OptionsScreen   # imported here to avoid a cycle
+            self.app.switch(OptionsScreen(self.app, on_back=self.back_here))
         elif name == "quit":
             self.app.running = False
 
@@ -51,7 +54,8 @@ class MainMenuScreen:
         draw_text(surface, "durak-rogue", (0, h // 2 - 190, w, 70), 72, log=self.log, kind="title")
         draw_text(surface, "Survive as many games as you can. Don't be the durak.",
                   (0, h // 2 - 120, w, 30), 26, config.TEXT_DIM)
-        labels = {"start_run": "Start run (soon)", "quick_play": "Quick play", "quit": "Quit"}
+        labels = {"start_run": "Start run (soon)", "quick_play": "Quick play",
+                  "options": "Options", "quit": "Quit"}
         self.buttons = {}
         for i, (name, label) in enumerate(labels.items()):
             self.buttons[name] = Button(name, label, (w // 2 - 120, h // 2 - 40 + i * 70, 240, 52))

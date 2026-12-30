@@ -139,7 +139,7 @@ def test_ai_actions_are_paced():
 def test_pause_stops_the_ai_and_the_input():
     screen, app = make_screen(seed=6)
     screen.press("pause")
-    assert screen.paused and set(screen.buttons) == {"resume", "menu"}
+    assert screen.paused and set(screen.buttons) == {"resume", "options", "menu"}
     before = screen.game.state_hash()
     for step in range(10):
         screen.update(1000.0 + step)

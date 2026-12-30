@@ -64,4 +64,5 @@ def test_draw_logs_title_and_buttons():
     app = make_app()
     app.step([])
     assert "durak-rogue" in app.scene.log.texts()
-    assert {e.mark for e in app.scene.log.of("button")} == {"start_run", "quick_play", "quit"}
+    assert {e.mark for e in app.scene.log.of("button")} == {
+        "start_run", "quick_play", "options", "quit"}

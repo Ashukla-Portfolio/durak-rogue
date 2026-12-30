@@ -53,7 +53,8 @@ _PHASE_TEXT = {
     "over": "match over",
 }
 _BUTTON_LABEL = {"take": "Take", "pass": "Pass", "reveal": "Reveal",
-                 "pause": "Pause", "resume": "Resume", "menu": "Menu", "moves": "Moves"}
+                 "pause": "Pause", "resume": "Resume", "menu": "Menu", "moves": "Moves",
+                 "options": "Options"}
 
 
 def contains(rect, pos) -> bool:
@@ -73,7 +74,9 @@ class GameScreen:
         self.game = Game(seed, seats.seats)
         make_agent = agent_factory or (lambda seat: HeuristicAgent(seed * 10 + seat))
         self.agents = {seat: make_agent(seat) for seat in range(seats.seats) if seat not in self.humans}
-        self.ai_delay = config.clamp_ai_delay(app.ai_delay if ai_delay is None else ai_delay)
+        # Pacing is read live from the app unless a test pins it, so a delay
+        # changed in Options takes effect in a match that is already running.
+        self._ai_delay_override = None if ai_delay is None else config.clamp_ai_delay(ai_delay)
         self.on_finish = on_finish                 # called with the outcome when the match ends
 
         # Whose cards are face up: the active human. With several humans the
@@ -103,6 +106,19 @@ class GameScreen:
         self.art = getattr(app, "art", None) or CardArt()
 
     # ------------------------------------------------------------------ state helpers
+    @property
+    def ai_delay(self) -> float:
+        """AI pacing (S-12.5, T-12.5.1): read live from the app, so a delay
+        changed in Options takes effect in a match already running. Passing
+        ai_delay= to the constructor pins it instead (tests do)."""
+        if self._ai_delay_override is not None:
+            return self._ai_delay_override
+        return config.clamp_ai_delay(self.app.ai_delay)
+
+    @ai_delay.setter
+    def ai_delay(self, value: float) -> None:
+        self._ai_delay_override = config.clamp_ai_delay(value)
+
     @property
     def human_to_act(self) -> bool:
         seat = self.game.decision_seat()
@@ -136,7 +152,7 @@ class GameScreen:
         if self.game.state.phase == "over":
             return ["menu"]
         if self.paused:
-            return ["resume", "menu"]
+            return ["resume", "options", "menu"]
         legal = self.legal()
         names = []
         if any(isinstance(a, Take) for a in legal):
@@ -173,7 +189,19 @@ class GameScreen:
             if self.on_quit:
                 self.on_quit()
             return
+        elif name == "options":
+            self.open_options()
+            return
         self.sync_buttons()
+
+    def open_options(self) -> None:
+        """Options from the pause menu (S-15.4, T-15.4.1).
+
+        The match is kept: Back returns to this same screen, still paused, so
+        nothing is lost by looking at a setting mid-game.
+        """
+        from durak_ui.options_screen import OptionsScreen   # imported here to avoid a cycle
+        self.app.switch(OptionsScreen(self.app, on_back=lambda: self.app.switch(self)))
 
     # ------------------------------------------------------------------ playing
     def toggle_select(self, card: Card) -> None:

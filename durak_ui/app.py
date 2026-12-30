@@ -55,7 +55,15 @@ class App:
             self.running = False
         elif event.type == pygame.VIDEORESIZE:
             # Re-create the surface at the new size, never below the minimum.
-            self.screen = pygame.display.set_mode(clamp_size(event.w, event.h), pygame.RESIZABLE)
+            self.resize(event.w, event.h)
+
+    def resize(self, width: int, height: int) -> None:
+        """Re-create the window surface at a new size (S-12.9, S-15.4).
+
+        Used by the window manager's resize and by the Options screen; the
+        size is never taken below config.MIN_WINDOW_SIZE.
+        """
+        self.screen = pygame.display.set_mode(clamp_size(width, height), pygame.RESIZABLE)
 
     def step(self, events) -> bool:
         """Process one frame. Returns False once the app should exit."""
