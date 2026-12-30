@@ -38,7 +38,7 @@ def font(size: int) -> pygame.font.Font:
 
 
 def draw_text(surface, text: str, rect, size: int = 26, colour=config.TEXT, align: str = "center",
-              log=None, kind: str = "text") -> None:
+              log=None, kind: str = "text", seat=None) -> None:
     """Draw one line of text inside `rect` (x, y, w, h), and log it if a DrawLog is given."""
     image = font(size).render(text, True, colour)
     x, y, w, h = rect
@@ -48,7 +48,7 @@ def draw_text(surface, text: str, rect, size: int = 26, colour=config.TEXT, alig
         pos = (x + 4, y + (h - image.get_height()) / 2)
     surface.blit(image, pos)
     if log is not None:
-        log.add(kind, rect, text=text)
+        log.add(kind, rect, text=text, seat=seat)
 
 
 class Button:

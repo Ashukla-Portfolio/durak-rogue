@@ -76,8 +76,9 @@ class SetupScreen:
         from durak_ui.game_screen import GameScreen    # imported here to avoid a cycle
         seed = random.randrange(1_000_000)
         back = self.on_back or (lambda: self.app.switch(SetupScreen(self.app)))
-        self.app.switch(GameScreen(self.app, SeatConfig(list(self.seats.kinds)), seed,
-                                   on_finish=lambda durak: back(), on_quit=back))
+        # No on_finish here: quick play ends on the game-over panel (S-15.1) and
+        # the player leaves it with Menu. on_finish is the run layer's hook (E-05).
+        self.app.switch(GameScreen(self.app, SeatConfig(list(self.seats.kinds)), seed, on_quit=back))
 
     def update(self, now: float) -> None:
         pass

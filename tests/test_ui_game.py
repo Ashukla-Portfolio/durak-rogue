@@ -1,0 +1,189 @@
+"""The game table screen (F-12 to F-15 on this rebuild branch): what gets
+drawn, click-then-target input, AI pacing, the hot-seat handoff, pause and
+the game-over panel. Headless on SDL's dummy driver (tests/conftest.py).
+
+The screen is driven the way App.step drives it - handle_event then update
+then draw - so these tests are the play-through a test driver can reach;
+how it looks and feels on a desktop is for docs/manual-test-checklist.md.
+"""
+
+import os
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+
+import pygame
+
+from durak_engine.actions import Lead
+from durak_ui.cards_art import CardArt
+from durak_ui.game_screen import GameScreen
+from durak_ui.seats import AI, SeatConfig
+
+pygame.font.init()
+pygame.display.init()
+
+
+class FakeApp:
+    """The game screen needs app.screen, app.ai_delay and app.art."""
+
+    def __init__(self, size=(1280, 720), ai_delay=0.0):
+        self.screen = pygame.Surface(size)
+        self.ai_delay = ai_delay
+        self.art = CardArt()
+        self.switched = None
+        self.running = True
+
+    def switch(self, scene) -> None:
+        self.switched = scene
+
+
+def make_screen(seats=None, seed=1, **kwargs):
+    app = FakeApp()
+    return GameScreen(app, seats or SeatConfig.one_human(3), seed, **kwargs), app
+
+
+def click(screen, rect) -> None:
+    """A real left click at the centre of a rectangle."""
+    event = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1,
+                               pos=(rect[0] + rect[2] // 2, rect[1] + rect[3] // 2))
+    screen.handle_event(event)
+
+
+def lead_screen(seats=None, seeds=range(60)):
+    """A screen where the viewer (seat 0) opens the first attack."""
+    for seed in seeds:
+        screen, app = make_screen(seats=seats, seed=seed)
+        if screen.game.state.phase == "lead" and screen.game.decision_seat() == 0:
+            return screen, app
+    raise AssertionError("no seed where seat 0 leads")
+
+
+def drive(screen, stop, limit=20000):
+    """Play the screen itself until `stop(screen)` or the match ends.
+
+    The human seat answers with the first legal action, the AI seats go
+    through update() on a stepped clock, so a whole match runs in a blink.
+    """
+    now = 0.0
+    for _ in range(limit):
+        if stop(screen) or screen.game.state.phase == "over":
+            return stop(screen)
+        if screen.handoff_to is not None:
+            screen.accept_handoff()
+        elif screen.human_to_act:
+            screen.submit(screen.legal()[0])
+        else:
+            now += 0.05
+            screen.update(now)
+    raise AssertionError("the match did not finish within the limit")
+
+
+# ------------------------------------------------------------------ drawing
+def test_draw_logs_the_viewers_hand_the_deck_and_the_table():
+    screen, app = make_screen(seed=4)
+    screen.draw(app.screen)
+    hand = screen.log.of("hand")
+    assert len(hand) == len(screen.game.state.hands[0])
+    assert {e.seat for e in hand} == {0}                 # only the viewer's cards
+    assert screen.log.of("deck") and screen.log.of("trump")
+    assert screen.log.of("cap") and screen.log.of("status")
+    assert screen.log.of("opponent")                     # seat boxes, never their cards
+    assert not [e for e in screen.log.faces() if e.kind == "opponent"]
+
+
+def test_a_refused_click_changes_nothing():
+    screen, app = make_screen(seed=5)
+    before = screen.game.state_hash()
+    screen.play_on_table()                               # nothing selected
+    assert screen.message == "Pick a card first."
+    assert screen.game.state_hash() == before
+    assert screen.selected is None
+
+# ------------------------------------------------------------------ input
+def test_click_a_hand_card_then_the_table_leads():
+    screen, app = lead_screen()
+    card = next(a.card for a in screen.legal() if isinstance(a, Lead))
+    layout = screen.layout(app.screen)
+    hand = screen.sorted_hand()
+    click(screen, layout.hand_rects(len(hand))[hand.index(card)])
+    assert screen.selected == card
+    click(screen, layout.table)
+    assert screen.game.state.pairs[0].attack.card == card
+    assert screen.game.state.phase == "offer"
+    assert str(card) in screen.move_lines[-1]
+
+
+def test_take_button_when_the_viewer_defends():
+    screen, app = make_screen(seed=1)
+    assert drive(screen, lambda s: s.game.state.phase == "defend" and s.game.state.defender == s.viewer)
+    assert "take" in screen.buttons                      # offered only when it is legal
+    seat = screen.viewer
+    screen.press("take")
+    assert screen.game.state.taken[seat] > 0
+    assert screen.move_lines[-1].endswith("take the cards")
+
+
+# ------------------------------------------------------------------ pacing
+def test_ai_actions_are_paced():
+    # No human seat: this isolates the scheduler (S-12.5) from human turns.
+    screen, app = make_screen(seats=SeatConfig([AI] * 4), ai_delay=1.0)
+    now = 0.0
+    while len(screen.ai_action_times) < 20 and screen.game.state.phase != "over":
+        now += 0.05
+        screen.update(now)
+    gaps = [b - a for a, b in zip(screen.ai_action_times, screen.ai_action_times[1:])]
+    assert len(gaps) == 19
+    assert all(0.99 <= gap <= 1.06 for gap in gaps)      # one action per 1.0 s
+
+
+def test_pause_stops_the_ai_and_the_input():
+    screen, app = make_screen(seed=6)
+    screen.press("pause")
+    assert screen.paused and set(screen.buttons) == {"resume", "menu"}
+    before = screen.game.state_hash()
+    for step in range(10):
+        screen.update(1000.0 + step)
+    assert screen.game.state_hash() == before            # the AI waits
+    assert not screen.human_to_act
+    screen.draw(app.screen)
+    assert "Paused" in screen.log.texts()
+    screen.press("resume")
+    assert not screen.paused and "pause" in screen.buttons
+
+
+# ------------------------------------------------------------------ hot seat
+def test_handoff_hides_the_hand_until_it_is_taken():
+    screen, app = make_screen(seats=SeatConfig.all_human(2), seed=3)
+    drive(screen, lambda s: s.handoff_to is not None, limit=200)
+    assert screen.handoff_to is not None
+    screen.draw(app.screen)
+    assert screen.log.of("hand") == []                   # nobody's hand while handed over
+    assert "Pass the device" in screen.log.texts()
+    click(screen, (0, 0, 10, 10))                          # any click takes the device
+    assert screen.handoff_to is None and screen.handoff_count == 1
+    assert screen.viewer == screen.humans[1]
+    screen.draw(app.screen)
+    assert {e.seat for e in screen.log.of("hand")} == {screen.viewer}
+
+
+# ------------------------------------------------------------------ the end
+def test_a_whole_match_reaches_the_game_over_panel():
+    outcomes = []
+    screen, app = make_screen(seed=7, on_finish=outcomes.append)
+    drive(screen, lambda s: s.game.state.phase == "over")
+    assert screen.game.state.finished
+    assert len(outcomes) == 1                            # reported once, not per frame
+    assert outcomes[0].winner == screen.game.outcome.winner
+    assert len(screen.move_lines) == len(screen.game.applied_actions)
+    screen.draw(app.screen)
+    assert "Match over" in screen.log.texts()
+    assert set(screen.buttons) == {"menu"}
+    assert screen.chips >= 0
+
+
+def test_menu_leaves_the_table():
+    went = []
+    screen, app = make_screen(seed=8, on_quit=lambda: went.append(True))
+    screen.press("pause")
+    screen.press("menu")
+    assert went == [True]
