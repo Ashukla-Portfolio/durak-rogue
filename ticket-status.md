@@ -86,7 +86,7 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | F-06 | Feature | Defence and turn resolution | RESOLVED |  |
 | S-06.1 | Story | Same-suit defence | RESOLVED |  |
 | T-06.1.1 | Task | Same-suit comparator | RESOLVED |  |
-| S-06.2 | Story | Trump defence | RESOLVED |  |
+| S-06.2 | Story | Trump defence | RESOLVED | Fixed 2026-12-29: a trump now beats **any** non-trump card. It was implemented as "the same rank only" in the first engine commit (9a9f858) and pinned by a test, which is not durak. The workplan that defined T-06.2.1 is not in the repo, so the criterion text is lost - that is why the deviation went unnoticed. Side effect: unfinishable six-player deals fell from 5 of 30 seeds to 1 of 30, and the two-player dead deals documented in S-08.4 no longer occur. **The AI balance numbers in durak-rogue.md section 8 and the item power bands were measured under the old rule and are now stale - re-run tools/item_benchmark.py before trusting them.** |
 | T-06.2.1 | Task | Trump comparator | RESOLVED |  |
 | S-06.3 | Story | Attack–defence pairing | RESOLVED |  |
 | T-06.3.1 | Task | Pairing table on the game state | RESOLVED |  |

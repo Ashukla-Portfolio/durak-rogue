@@ -1,9 +1,9 @@
 """Defence comparators, pairing and take/success resolution (F-06).
 
 Same-suit defence (S-06.1, T-06.1.1): a card beats an attack of the same
-suit when its rank is higher. Trump defence (S-06.2, T-06.2.1): a trump
-beats a non-trump attack of the same rank. Pairing (S-06.3, T-06.3.1)
-lives on the state's pairs list.
+suit when its rank is higher. Trump defence (S-06.2, T-06.2.1): **any**
+trump beats **any** non-trump card, whatever the rank. Pairing (S-06.3,
+T-06.3.1) lives on the state's pairs list.
 """
 
 from __future__ import annotations
@@ -13,12 +13,16 @@ from .state import GameState, Pair
 
 
 def can_beat(attack: Card, defence: Card, trump_suit: Suit | None) -> bool:
-    """True when `defence` legally beats `attack` (T-06.1.1, T-06.2.1)."""
+    """True when `defence` legally beats `attack` (T-06.1.1, T-06.2.1).
+
+    Any trump beats any non-trump card. Trump beats trump by rank. A plain
+    card never beats a trump, and plain cards of different suits never beat
+    each other.
+    """
     attack_trump = attack.is_trump(trump_suit)
     defence_trump = defence.is_trump(trump_suit)
     if defence_trump and not attack_trump:
-        # trump of the same rank beats a plain card
-        return defence.rank == attack.rank
+        return True  # any trump beats any plain card, whatever the rank
     if defence_trump == attack_trump and defence.suit == attack.suit:
         return defence.rank > attack.rank
     return False

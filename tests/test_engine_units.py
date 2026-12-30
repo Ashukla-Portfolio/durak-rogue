@@ -54,10 +54,19 @@ def test_same_suit_higher_rank_beats():
     assert defence.can_beat(C("5C"), C("9C"), Suit.CLUBS) is True  # trump vs trump
 
 
-def test_trump_of_matching_rank_beats_plain():
-    # A trump beats a non-trump attack of the same rank only (T-06.2.1).
+def test_any_trump_beats_any_plain():
+    # T-06.2.1: any trump beats any non-trump card, whatever the rank.
+    # (Was "the same rank only" until the E-04 rules fix; that was not durak.)
     assert defence.can_beat(C("5H"), C("5C"), Suit.CLUBS) is True
-    assert defence.can_beat(C("5H"), C("9C"), Suit.CLUBS) is False
+    assert defence.can_beat(C("5H"), C("9C"), Suit.CLUBS) is True
+    assert defence.can_beat(C("KH"), C("AC"), Suit.CLUBS) is True
+    assert defence.can_beat(C("6H"), C("6C"), Suit.CLUBS) is True
+
+
+def test_trump_beats_trump_by_rank_only():
+    assert defence.can_beat(C("5C"), C("9C"), Suit.CLUBS) is True
+    assert defence.can_beat(C("9C"), C("5C"), Suit.CLUBS) is False
+    assert defence.can_beat(C("AC"), C("KC"), Suit.CLUBS) is False
 
 
 def test_plain_cannot_beat_trump_and_cross_suit_never():
