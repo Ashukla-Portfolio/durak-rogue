@@ -18,6 +18,7 @@ TEXT = (240, 240, 230)
 TEXT_DIM = (180, 200, 185)
 HIGHLIGHT = (255, 215, 64)     # legal / selectable cards
 SELECTED = (80, 200, 255)      # cards the player has picked
+GLOW = (60, 150, 195)          # softer: the table and seats a selected card can go to
 RETURNED = (120, 230, 120)     # cards that came back to the player
 WARNING = (255, 120, 100)
 BUTTON = (40, 60, 90)

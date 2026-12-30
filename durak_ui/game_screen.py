@@ -53,7 +53,7 @@ _PHASE_TEXT = {
     "over": "match over",
 }
 _BUTTON_LABEL = {"take": "Take", "pass": "Pass", "reveal": "Reveal",
-                 "pause": "Pause", "resume": "Resume", "menu": "Menu"}
+                 "pause": "Pause", "resume": "Resume", "menu": "Menu", "moves": "Moves"}
 
 
 def contains(rect, pos) -> bool:
@@ -95,6 +95,7 @@ class GameScreen:
         self._prompt_key = None
         self.handoff_count = 0
         self.reveal_mode = False                   # Reveal button: the next seat click reveals
+        self.show_moves = False                    # Moves button: the move list drop-down
         self.chips = 0                             # chips this match earned (shown at the end)
         self.finished_notified = False
         self.log = DrawLog()
@@ -145,6 +146,7 @@ class GameScreen:
         if any(isinstance(a, RevealTransfer) for a in legal):
             names.append("reveal")
         names.append("pause")
+        names.append("moves")
         return names
 
     def sync_buttons(self) -> None:
@@ -160,6 +162,8 @@ class GameScreen:
         elif name == "reveal":
             self.reveal_mode = not self.reveal_mode
             self.message = ""
+        elif name == "moves":
+            self.show_moves = not self.show_moves
         elif name == "pause":
             self.paused = True
         elif name == "resume":
@@ -188,6 +192,20 @@ class GameScreen:
         if self.selected is None:
             return set()
         return {a.target for a in self.legal() if isinstance(a, Defend) and a.card == self.selected}
+
+    def pass_targets(self) -> set[int]:
+        """Seats the selected card could be passed on to (S-07.1)."""
+        if self.selected is None:
+            return set()
+        return {a.to for a in self.legal()
+                if isinstance(a, (Transfer, TrumpTransfer, RevealTransfer)) and a.card == self.selected}
+
+    def table_target(self) -> bool:
+        """True when the selected card may be led or piled on (S-13.6)."""
+        if self.selected is None:
+            return False
+        kinds = (Lead,) if self.game.state.phase == "lead" else (Add,)
+        return any(isinstance(a, kinds) and a.card == self.selected for a in self.legal())
 
     def play_on_table(self) -> None:
         """Click on the table: lead, or pile on."""
@@ -224,6 +242,9 @@ class GameScreen:
         """One click: a hand card, an attack card, a seat box or the table."""
         layout = self.layout(self.app.screen)
         st = self.game.state
+        if self.show_moves and contains(layout.table, pos):
+            self.show_moves = False        # the drop-down covers the table: a click closes it
+            return
         hand = self.sorted_hand()
         for card, rect in zip(hand, layout.hand_rects(len(hand))):
             if contains(rect, pos):
@@ -355,6 +376,8 @@ class GameScreen:
         self.draw_seats(surface, layout, view)
         self.draw_deck_and_trump(surface, layout, view)
         self.draw_table(surface, layout, view)
+        if self.show_moves:
+            self.draw_moves(surface, layout)
         self.draw_message(surface, layout)
         if self.handoff_to is None:
             self.draw_hand(surface, layout)      # S-14.2: the active seat's hand only
@@ -382,11 +405,12 @@ class GameScreen:
 
     def draw_seats(self, surface, layout: Layout, view) -> None:
         decision = self.game.decision_seat()
+        passing = self.pass_targets()               # S-13.6: where the selected card can go
         for seat, rect in layout.seats.items():
             x, y, w, _h = rect
             pygame.draw.rect(surface, config.PANEL, rect, border_radius=8)
-            pygame.draw.rect(surface, config.HIGHLIGHT if seat == decision else config.TEXT_DIM,
-                             rect, width=2, border_radius=8)
+            edge = config.GLOW if seat in passing else (config.HIGHLIGHT if seat == decision else config.TEXT_DIM)
+            pygame.draw.rect(surface, edge, rect, width=2, border_radius=8)
             draw_text(surface, self.labels[seat], (x, y + 2, w, 22), 20, config.TEXT,
                       log=self.log, kind="seat_label", seat=seat)
             draw_text(surface, f"{view.hand_sizes[seat]} cards", (x, y + 22, w, 20), 18,
@@ -431,6 +455,27 @@ class GameScreen:
             draw_text(surface, f"Revealed {card} to {self.labels[seat]}",
                       (x, y + 24 + j * 22, w, 20), 18, config.HIGHLIGHT, align="left",
                       log=self.log, kind="revealed", seat=seat)
+        if self.table_target():                     # S-13.6: the table takes the selected card
+            pygame.draw.rect(surface, config.GLOW, layout.table, width=3, border_radius=10)
+            self.log.add("table_glow", layout.table, mark="target")
+
+    def draw_moves(self, surface, layout: Layout) -> None:
+        """The move list as a drop-down over the table (S-12.10, T-12.14.1).
+
+        Newest last; as many lines as fit, so a long match never overflows.
+        """
+        x, y, w, h = layout.table
+        pygame.draw.rect(surface, config.PANEL, (x, y, w, h), border_radius=10)
+        pygame.draw.rect(surface, config.TEXT_DIM, (x, y, w, h), width=2, border_radius=10)
+        draw_text(surface, "Moves - newest last", (x, y + 4, w, 22), 18, config.TEXT_DIM,
+                  log=self.log, kind="moves_title")
+        row, top = 22, y + 28
+        fit = max(1, (y + h - top - 6) // row)
+        lines = self.move_lines[-fit:]
+        for i, line in enumerate(lines):
+            draw_text(surface, f"{len(self.move_lines) - len(lines) + i + 1}. {line}",
+                      (x + 8, top + i * row, w - 16, row - 2), 18, config.TEXT, align="left",
+                      log=self.log, kind="move")
 
     def draw_hand(self, surface, layout: Layout) -> None:
         hand = self.sorted_hand()

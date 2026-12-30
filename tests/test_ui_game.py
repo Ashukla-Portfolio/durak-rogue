@@ -187,3 +187,54 @@ def test_menu_leaves_the_table():
     screen.press("pause")
     screen.press("menu")
     assert went == [True]
+
+
+# ------------------------------------------------------------------ highlights
+def test_nothing_glowsWithout_a_selection():
+    screen, app = lead_screen()
+    assert not screen.table_target()
+    assert screen.pass_targets() == set()
+    assert screen.defend_targets() == set()
+    screen.draw(app.screen)
+    assert screen.log.of("table_glow") == []
+
+
+def test_highlights_follow_the_selected_card():
+    screen, app = lead_screen()
+    card = next(a.card for a in screen.legal() if isinstance(a, Lead))
+    screen.toggle_select(card)
+    assert screen.selected == card
+    assert screen.table_target()                 # the table takes it (S-13.6)
+    screen.draw(app.screen)
+    assert screen.log.of("table_glow")
+    marks = {e.card: e.mark for e in screen.log.of("hand")}
+    assert marks[card.label] == "selected"
+    assert "legal" in marks.values()               # the others still read as playable
+    screen.toggle_select(card)                   # unselecting clears the glow
+    assert screen.selected is None
+    screen.draw(app.screen)
+    assert screen.log.of("table_glow") == []
+
+
+# ------------------------------------------------------------------ move list
+def test_moves_drop_down_lists_the_match():
+    screen, app = make_screen(seed=9)
+    drive(screen, lambda s: len(s.move_lines) >= 6)
+    screen.press("moves")
+    assert screen.show_moves and "moves" in screen.buttons
+    screen.draw(app.screen)
+    assert "Moves - newest last" in screen.log.texts()
+    moves = screen.log.of("move")
+    assert 0 < len(moves) <= len(screen.move_lines)
+    assert moves[-1].text.startswith(f"{len(screen.move_lines)}.")   # newest last
+    screen.press("moves")
+    screen.draw(app.screen)
+    assert not screen.show_moves and screen.log.of("move") == []
+
+
+def test_clicking_the_table_closes_the_move_list():
+    screen, app = make_screen(seed=9)
+    screen.press("moves")
+    click(screen, screen.layout(app.screen).table)
+    assert not screen.show_moves
+    assert screen.game.state.pairs == []         # and it played nothing
