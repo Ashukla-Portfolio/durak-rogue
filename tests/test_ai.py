@@ -37,11 +37,11 @@ def play(seed: int, n_players: int, agents, bus=None):
 
 
 def test_random_agent_games_finish():
-    # T-09.1.1 / S-10.1: 30 seeded games (the agreed volume). The seed
-    # list skips the rare provably-unfinishable deal (seed 14: two takers
-    # with mutually unbeatable cards, deck gone - the S-08.4 seed-9 class;
-    # ~3% of random-vs-random seeds), as the driver's gate does.
-    seeds = list(range(14)) + list(range(15, 31))
+    # T-09.1.1 / S-10.1: 31 seeded games (the agreed volume plus one).
+    # Seed 14 used to be skipped as a provably-unfinishable deal (two takers
+    # with mutually unbeatable cards, deck gone - the S-08.4 seed-9 class);
+    # under the standard trump rule it finishes, so the skip is gone.
+    seeds = list(range(31))
     for seed in seeds:
         game = play(seed, 2, [RandomAgent(seed), RandomAgent(seed + 1)])
         assert game.state.finished
@@ -116,10 +116,10 @@ def test_human_controller_binds_and_validates():
 
 def test_known_cards_change_decisions():
     # S-32.1 / T-32.1.1: with Open Book knowledge the heuristic leads and
-    # piles on differently - on real deals the mechanism fires. Seed 7 is
-    # skipped: a provably-unfinishable deal even with the endgame
-    # known-beatable-lead policy (the S-08.4 class).
-    seeds = list(range(7)) + list(range(8, 21))
+    # piles on differently - on real deals the mechanism fires. Seed 7 used
+    # to be skipped as unfinishable even under the known-beatable-lead
+    # policy; it finishes now, so the whole window is covered.
+    seeds = list(range(21))
     diffs = 0
     for seed in seeds:
         plain = play(seed, 2, [HeuristicAgent(seed), RandomAgent(seed + 1)])
@@ -129,7 +129,7 @@ def test_known_cards_change_decisions():
         )
         if plain.applied_actions != knowing.applied_actions:
             diffs += 1
-    assert diffs >= 3, f"the known-card layer changed play in only {diffs}/20 games"
+    assert diffs >= 3, f"the known-card layer changed play in only {diffs}/21 games"
 
 
 def test_without_knowledge_the_ai_plays_exactly_as_before():
