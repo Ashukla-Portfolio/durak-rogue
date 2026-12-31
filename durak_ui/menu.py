@@ -11,6 +11,7 @@ import pygame
 
 from durak_ui import config
 from durak_ui.drawlog import DrawLog
+from durak_ui.esc_menu import EscMenu
 from durak_ui.setup_screen import SetupScreen
 from durak_ui.widgets import Button, draw_text
 
@@ -21,6 +22,7 @@ class MainMenuScreen:
         self.buttons: dict[str, Button] = {}
         self.log = DrawLog()
         self.message = ""
+        self.esc_menu = EscMenu(self.esc_entries())
 
     def back_here(self) -> None:
         self.app.switch(MainMenuScreen(self.app))
@@ -38,11 +40,27 @@ class MainMenuScreen:
             self.app.running = False
 
     def handle_event(self, event) -> None:
+        if self.esc_menu.open:
+            self.esc_menu.handle(event)
+            return
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.esc_menu.toggle()
+            return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for name, button in self.buttons.items():
                 if button.hit(event.pos):
                     self.press(name)
                     return
+
+    def esc_entries(self) -> list:
+        return [("options", "Options", self.open_options), ("quit", "Quit", self.quit)]
+
+    def open_options(self) -> None:
+        from durak_ui.options_screen import OptionsScreen   # avoid a cycle
+        self.app.switch(OptionsScreen(self.app, on_back=self.back_here))
+
+    def quit(self) -> None:
+        self.app.running = False
 
     def update(self, now: float) -> None:
         pass
@@ -60,6 +78,8 @@ class MainMenuScreen:
         for i, (name, label) in enumerate(labels.items()):
             self.buttons[name] = Button(name, label, (w // 2 - 120, h // 2 - 40 + i * 70, 240, 52))
             self.buttons[name].draw(surface, self.log)
+        if self.esc_menu.open:
+            self.esc_menu.draw(surface, self.log)
         if self.message:
             draw_text(surface, self.message, (0, h // 2 + 190, w, 30), 24, config.WARNING,
                       log=self.log, kind="message")

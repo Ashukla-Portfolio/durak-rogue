@@ -17,6 +17,7 @@ import pygame
 
 from durak_ui import config
 from durak_ui.drawlog import DrawLog
+from durak_ui.esc_menu import EscMenu
 from durak_ui.widgets import Button, draw_text
 
 DELAY_STEP = 0.1
@@ -32,6 +33,7 @@ class OptionsScreen:
         self.buttons: dict[str, Button] = {}
         self.size_index = self._nearest_size()
         self.layout_buttons()
+        self.esc_menu = EscMenu([("back", "Back", self.go_back)])
 
     def _nearest_size(self) -> int:
         """The preset closest to the size the window is already."""
@@ -54,8 +56,11 @@ class OptionsScreen:
         }
 
     def handle_event(self, event) -> None:
+        if self.esc_menu.open:
+            self.esc_menu.handle(event)
+            return
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            self.go_back()
+            self.esc_menu.toggle()
             return
         if event.type == pygame.VIDEORESIZE:
             self.layout_buttons()
@@ -112,6 +117,8 @@ class OptionsScreen:
                   (cx - 210, 330, 420, 46), 30, log=self.log, kind="size")
         for button in self.buttons.values():
             button.draw(surface, self.log)
+        if self.esc_menu.open:
+            self.esc_menu.draw(surface, self.log)
         if self.message:
             draw_text(surface, self.message, (0, h - 60, w, 30), 24, config.WARNING,
                       log=self.log, kind="message")

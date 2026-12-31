@@ -9,6 +9,7 @@ import random
 import pygame
 
 from durak_ui import config
+from durak_ui.esc_menu import EscMenu
 from durak_ui.seats import HUMAN, SeatConfig
 from durak_ui.widgets import Button, draw_text
 
@@ -22,6 +23,14 @@ class SetupScreen:
         self.buttons: dict[str, Button] = {}
         self.log = None
         self.layout_buttons()
+        self.esc_menu = EscMenu([("back", "Back", self.go_back)])
+
+    def go_back(self) -> None:
+        if self.on_back:
+            self.on_back()
+        else:
+            from durak_ui.menu import MainMenuScreen   # imported here to avoid a cycle
+            self.app.switch(MainMenuScreen(self.app))
 
     def layout_buttons(self) -> None:
         w, h = self.app.screen.get_size()
@@ -39,6 +48,12 @@ class SetupScreen:
         self.buttons = b
 
     def handle_event(self, event) -> None:
+        if self.esc_menu.open:
+            self.esc_menu.handle(event)
+            return
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.esc_menu.toggle()
+            return
         if event.type == pygame.VIDEORESIZE:
             self.layout_buttons()
         if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
@@ -95,5 +110,7 @@ class SetupScreen:
             button.label = f"Seat {seat + 1}: {kind} ({labels[seat]})"
         for button in self.buttons.values():
             button.draw(surface)
+        if self.esc_menu.open:
+            self.esc_menu.draw(surface, None)
         if self.message:
             draw_text(surface, self.message, (0, surface.get_height() - 140, w, 30), 26, config.WARNING)

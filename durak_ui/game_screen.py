@@ -44,6 +44,7 @@ from durak_meta.economy import chips_from_cards
 from durak_ui import config
 from durak_ui.cards_art import CARD_RATIO, CardArt, draw_suit
 from durak_ui.drawlog import DrawLog
+from durak_ui.esc_menu import EscMenu
 from durak_ui.layout import Layout
 from durak_ui.seats import SeatConfig
 from durak_ui.widgets import Button, describe_action, draw_text
@@ -102,6 +103,7 @@ class GameScreen:
         self.handoff_count = 0
         self.reveal_mode = False                   # Reveal button: the next seat click reveals
         self.show_moves = False                    # Moves button: the move list drop-down
+        self.esc_menu = EscMenu(self.esc_entries())   # S-15.5: Esc on the table
         self.revealed_seen: list = []              # (card, seat, time) shown as a card
         self.revealed_count: int = 0               # how much of the engine history is known
         self.slide_from = None                     # (old defender, time) pairs slid from
@@ -477,10 +479,14 @@ class GameScreen:
 
     # ------------------------------------------------------------------ events
     def handle_event(self, event) -> None:
+        if self.esc_menu.open:
+            # The menu takes the whole screen while it is up: Esc closes it,
+            # an entry acts, and a click elsewhere dismisses it.
+            self.esc_menu.handle(event)
+            return
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE and self.game.state.phase != "over":
-                self.paused = not self.paused
-                self.sync_buttons()
+            if event.key == pygame.K_ESCAPE:
+                self.open_esc_menu()
             return
         if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
             return
@@ -496,9 +502,33 @@ class GameScreen:
             return
         self.click(event.pos)
 
+    def open_esc_menu(self) -> None:
+        """Esc opens the menu (S-15.5).
+
+        The menu freezes the game while it is open - update() returns early -
+        rather than setting `paused`. Tying the two together left the game
+        paused with no indication once the menu closed, because only the Resume
+        entry unpaused. Freezing on open and thawing on close means any way of
+        closing it behaves the same.
+        """
+        self.esc_menu.toggle()
+
+    def esc_entries(self) -> list:
+        from durak_ui.menu import MainMenuScreen   # imported here to avoid a cycle
+        # The Resume entry closes the menu through a lambda: esc_entries() runs
+        # while esc_menu is still being built, so reading self.esc_menu.close
+        # here would not exist yet.
+        return [
+            ("resume", "Resume", lambda: self.esc_menu.close()),
+            ("options", "Options", self.open_options),
+            ("menu", "Main menu", lambda: self.app.switch(MainMenuScreen(self.app))),
+        ]
+
     def update(self, now: float) -> None:
         """AI pacing (S-12.5, T-12.5.1): one AI action per ai_delay seconds."""
         self.now = now
+        if self.esc_menu.open:
+            return                          # S-15.5: the menu freezes the table
         if self.paused or self.handoff_to is not None or self.game.state.phase == "over":
             return
         self._notice_revealed(now)
@@ -548,6 +578,8 @@ class GameScreen:
             self.draw_prompt(surface)        # S-13.3: the offer's yes/no question
         elif st.phase == "over":
             self.draw_over(surface)
+        if self.esc_menu.open:
+            self.esc_menu.draw(surface, self.log)   # S-15.5: over everything else
         for button in self.buttons.values():
             button.draw(surface, self.log)
 
