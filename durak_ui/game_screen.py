@@ -15,11 +15,14 @@ Human input is "click cards, then click the target":
   - click an unbeaten attack card to defend it with the selected card
   - click another seat's box to pass the attack on with the selected card
   - buttons: Take, Pass (decline an offer), Reveal (toggles reveal mode:
-    the next seat click shows the selected trump to that seat), Pause
+    the next seat click shows the selected trump to that seat), Undo (back
+    one human decision), Pause, Moves (the move list), Options
 Every refused action only shows its reason and changes nothing.
 """
 
 from __future__ import annotations
+
+import copy
 
 import pygame
 
@@ -54,7 +57,7 @@ _PHASE_TEXT = {
 }
 _BUTTON_LABEL = {"take": "Take", "pass": "Pass", "reveal": "Reveal",
                  "pause": "Pause", "resume": "Resume", "menu": "Menu", "moves": "Moves",
-                 "options": "Options"}
+                 "options": "Options", "undo": "Undo"}
 
 
 def contains(rect, pos) -> bool:
@@ -99,6 +102,7 @@ class GameScreen:
         self.handoff_count = 0
         self.reveal_mode = False                   # Reveal button: the next seat click reveals
         self.show_moves = False                    # Moves button: the move list drop-down
+        self.undo_stack: list = []                 # positions before each human decision (S-14.4)
         self.chips = 0                             # chips this match earned (shown at the end)
         self.finished_notified = False
         self.log = DrawLog()
@@ -161,6 +165,8 @@ class GameScreen:
             names.append("pass")
         if any(isinstance(a, RevealTransfer) for a in legal):
             names.append("reveal")
+        if self.undo_stack:
+            names.append("undo")
         names.append("pause")
         names.append("moves")
         return names
@@ -191,6 +197,9 @@ class GameScreen:
             return
         elif name == "options":
             self.open_options()
+            return
+        elif name == "undo":
+            self.undo()
             return
         self.sync_buttons()
 
@@ -295,6 +304,8 @@ class GameScreen:
             if not quiet and seat == self.viewer:
                 self.message = f"{describe_action(action, seat, self.labels)} is not allowed now."
             return False
+        if seat in self.humans:
+            self._snapshot()              # S-14.4: Undo returns to before this decision
         self.game.apply(action)
         self.last_note = describe_action(action, seat, self.labels)
         self.move_lines.append(self.last_note)
@@ -302,6 +313,36 @@ class GameScreen:
         self.reveal_mode = False
         self.message = ""
         self._after_action()
+        self.sync_buttons()
+        return True
+
+    def _snapshot(self) -> None:
+        """Remember the position before a human decision (S-14.4, T-14.4.1).
+
+        The agents are copied with the game: their seeded streams decide what
+        the AI does next, so restoring both replays the same reply instead of
+        dealing a different one.
+        """
+        self.undo_stack.append(
+            (copy.deepcopy(self.game), copy.deepcopy(self.agents), len(self.move_lines))
+        )
+
+    def undo(self) -> bool:
+        """Step back to the position before the last human decision."""
+        if not self.undo_stack:
+            self.message = "Nothing to undo."
+            return False
+        self.game, self.agents, moves = self.undo_stack.pop()
+        self.move_lines = self.move_lines[:moves]
+        self.selected = None
+        self.reveal_mode = False
+        self.handoff_to = None
+        self.paused = False
+        self.message = ""
+        self.last_action_time = -1e9
+        self.ai_action_times.clear()
+        self.chips = 0
+        self.finished_notified = False
         self.sync_buttons()
         return True
 

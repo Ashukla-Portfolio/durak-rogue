@@ -99,3 +99,19 @@ def test_button_rects_fit_and_separate():
     x0, _y0, area_w, _ah = lay.buttons_area
     for rect in values:
         assert rect[0] >= x0 - 1 and rect[0] + rect[2] <= x0 + area_w + 1
+
+def test_button_rects_narrow_rather_than_run_off_the_window():
+    # Six buttons at the minimum window size: narrower buttons, still inside
+    # the button band and still clear of each other.
+    lay = Layout(800, 600, 4, 0)
+    names = ["take", "pass", "reveal", "undo", "pause", "moves"]
+    rects = lay.button_rects(names)
+    assert set(rects) == set(names)
+    x0, _y0, area_w, _ah = lay.buttons_area
+    for rect in rects.values():
+        assert rect[0] >= x0 - 1 and rect[0] + rect[2] <= x0 + area_w + 1
+        assert rect[2] >= 60
+    values = list(rects.values())
+    for i, a in enumerate(values):
+        for b in values[i + 1:]:
+            assert not overlaps(a, b)

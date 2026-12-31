@@ -14,7 +14,7 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 
-from durak_engine.actions import Lead
+from durak_engine.actions import Lead, PassOffer
 from durak_ui.cards_art import CardArt
 from durak_ui.game_screen import GameScreen
 from durak_ui.seats import AI, SeatConfig
@@ -238,3 +238,67 @@ def test_clicking_the_table_closes_the_move_list():
     click(screen, screen.layout(app.screen).table)
     assert not screen.show_moves
     assert screen.game.state.pairs == []         # and it played nothing
+
+
+# ---------------------------------------------------------------------- undo
+def run_ai(screen, steps=60):
+    """Let the AI answer, one action per 1.0 s of fake clock."""
+    for step in range(steps):
+        if screen.game.state.phase == "over":
+            return
+        screen.update(1000.0 + step)
+
+
+def test_undo_is_offered_only_after_a_decision():
+    screen, app = lead_screen()
+    assert screen.undo_stack == []
+    assert "undo" not in screen.buttons
+    assert not screen.undo()                       # nothing to undo
+    assert screen.message == "Nothing to undo."
+
+
+def test_undo_returns_to_the_position_before_a_decision():
+    screen, app = lead_screen()
+    card = next(a.card for a in screen.legal() if isinstance(a, Lead))
+    before = screen.game.state_hash()
+    assert screen.submit(Lead(card))
+    assert screen.game.state_hash() != before
+    assert "undo" in screen.buttons
+    assert screen.undo()
+    assert screen.game.state_hash() == before      # exactly where it was
+    assert screen.move_lines == []
+    assert screen.selected is None
+    assert screen.undo_stack == []
+    assert "undo" not in screen.buttons
+
+
+def test_undo_steps_back_one_decision_at_a_time():
+    screen, app = lead_screen()
+    first = next(a.card for a in screen.legal() if isinstance(a, Lead))
+    screen.submit(Lead(first))
+    assert len(screen.move_lines) == 1
+    # In a three-seat game the opening offer comes back to the viewer, so the
+    # second decision is the human's too.
+    assert screen.submit(PassOffer())
+    assert len(screen.move_lines) == 2 and len(screen.undo_stack) == 2
+    screen.undo()
+    assert len(screen.move_lines) == 1 and len(screen.undo_stack) == 1
+    screen.undo()
+    assert screen.move_lines == [] and not screen.undo_stack
+
+
+def test_undo_then_the_same_moves_replay_the_same_reply():
+    """S-14.4: the agents are restored with the game, so the AI answers the
+    same way instead of dealing a different reply."""
+    screen, app = lead_screen()
+    card = next(a.card for a in screen.legal() if isinstance(a, Lead))
+    screen.submit(Lead(card))
+    screen.submit(PassOffer())              # hands the offer to an AI seat
+    run_ai(screen)
+    assert len(screen.move_lines) > 2       # the AI really did answer
+    first = screen.game.state_hash()
+    screen.undo()
+    assert screen.game.state_hash() != first
+    screen.submit(PassOffer())
+    run_ai(screen)
+    assert screen.game.state_hash() == first

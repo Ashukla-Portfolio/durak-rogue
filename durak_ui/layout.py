@@ -135,7 +135,12 @@ class Layout:
     # --- buttons ------------------------------------------------------------------
     def button_rects(self, names: list[str]) -> dict:
         x0, y0, area_w, area_h = self.buttons_area
-        w, gap = 130, 12
-        span = len(names) * w + (len(names) - 1) * gap
+        gap = 12
+        w = 130
+        span = len(names) * w + max(0, len(names) - 1) * gap
+        if span > area_w and names:
+            # Narrower rather than running off the window at a small size.
+            w = max(60, int((area_w - gap * (len(names) - 1)) / len(names)))
+            span = len(names) * w + max(0, len(names) - 1) * gap
         left = x0 + (area_w - span) / 2
         return {name: (int(left + i * (w + gap)), y0, w, area_h) for i, name in enumerate(names)}
