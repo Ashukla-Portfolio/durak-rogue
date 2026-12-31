@@ -410,3 +410,19 @@ def test_a_click_during_a_slide_lands_on_the_card_as_drawn():
             "the settled spot must not silently hit the moving card"
         return
     raise AssertionError("no seed produced a transfer with pairs on the table")
+
+
+def test_undoing_past_the_end_does_not_report_the_match_twice():
+    """on_finish is the run layer's hook for awarding chips (E-05), so one
+    match must report one outcome even if the player undoes past the end and
+    plays on. Not reachable through the UI - Undo is not offered once the
+    match is over - but the hook must not be able to trip over it."""
+    outcomes = []
+    screen, app = make_screen(seed=7, on_finish=outcomes.append)
+    drive(screen, lambda s: s.game.state.phase == "over")
+    assert len(outcomes) == 1
+    assert set(screen.buttons) == {"menu"}        # Undo is not offered after the end
+    screen.undo()
+    assert screen.game.state.phase != "over"
+    drive(screen, lambda s: s.game.state.phase == "over")
+    assert len(outcomes) == 1, "one match reported twice"

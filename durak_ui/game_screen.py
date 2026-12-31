@@ -378,7 +378,12 @@ class GameScreen:
         self.last_action_time = -1e9
         self.ai_action_times.clear()
         self.chips = 0
-        self.finished_notified = False
+        # finished_notified is deliberately left alone. Undoing past the end of
+        # a match would otherwise let on_finish fire a second time for the same
+        # match, and on_finish is the run layer's hook for awarding chips (E-05)
+        # - twice would be twice the chips. Not reachable through the UI, since
+        # Undo is not offered once the match is over, but the run layer must not
+        # be able to trip over it.
         self.sync_buttons()
         return True
 
