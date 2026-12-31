@@ -180,10 +180,10 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | T-12.4.1 | Task | Pair drawing and cap indicator | RESOLVED |  |
 | S-12.5 | Story | AI action pacing | RESOLVED | Real time in the suite: 20 gaps at 1.0 s within 0.9-1.1 s. |
 | T-12.5.1 | Task | Pacing setting and scheduler | RESOLVED |  |
-| S-12.6 | Story | Attacks sit by the defender and move when passed on | RESOLVED | Placement replaced by S-12.12 (v10); the slide on a transfer stays, tested on a stepped clock. |
-| T-12.6.1 | Task | Table region by defender seat | RESOLVED | Replaced by S-12.12 (v10): pairs use the whole table from the defender's side. Commit 795fb07 (v8). |
-| T-12.6.2 | Task | Slide on a transfer | RESOLVED | Commit 0361cdf (v8). |
-| T-12.6.3 | Task | Input during a slide | RESOLVED | Commit 0c9ee3f (v8). |
+| S-12.6 | Story | Attacks sit by the defender and move when passed on | NOT BUILT HERE | The imported mark describes the v8 delivery. On this branch a transfer discards a card from the defender's hand and changes the defender - it does not move the pairs - and pair placement is not defender-relative (see S-12.12), so there is nothing to slide. Attempted and reverted: an animation keyed on the transferred card could never fire, because that card goes to the discard and never sits on the table. |
+| T-12.6.1 | Task | Table region by defender seat | NOT BUILT HERE | Replaced by S-12.12 (v10), also not built here. Commit 795fb07 (v8). |
+| T-12.6.2 | Task | Slide on a transfer | NOT BUILT HERE | Commit 0361cdf (v8). Needs defender-relative placement first. |
+| T-12.6.3 | Task | Input during a slide | NOT BUILT HERE | Commit 0c9ee3f (v8); depends on T-12.6.2. |
 | S-12.7 | Story | Revealed trumps on the table, then as text (v9) | RESOLVED | Built on this branch: a newly revealed trump is drawn as a card on the table for config.REVEAL_SECONDS (2.0 s), then settles to the text lines above so nothing is lost and the table stays clear. |
 | T-12.7.1 | Task | Revealed trump on the table for 2 s | RESOLVED | Built on this branch (was commit 8335126 on v9); checked through the real frame loop and by a unit test that steps the clock past the window. |
 | T-12.7.2 | Task | Revealed trump as text until the turn ends | RESOLVED | Commit 601317b (v9). |
@@ -200,8 +200,8 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | S-12.11 | Story | One card size on the table (v10) | RESOLVED | One size per window; 7 one-card cells fit beside the deck at every tested size and seat count, so no window shrinks cards in practice. |
 | T-12.11.1 | Task | Size from the window | RESOLVED | Commit 4234b33 (v10). |
 | T-12.11.2 | Task | Overlap past the room | RESOLVED | Commit 63704e3 (v10). |
-| S-12.12 | Story | Pairs over the whole table, the defender's side first (v10) | RESOLVED | The first pair lies nearest the defender's seat at 2 to 8 seats; adding a pair never moves the others. |
-| T-12.12.1 | Task | Placement from the defender's side | RESOLVED | Commit ea01d33 (v10). |
+| S-12.12 | Story | Pairs over the whole table, the defender's side first (v10) | NOT BUILT HERE | The imported mark describes the v10 delivery. On this branch Layout.pair_rects centres the pairs in the whole table area, so the first pair is not nearest the defender's seat and adding a pair moves the others. |
+| T-12.12.1 | Task | Placement from the defender's side | NOT BUILT HERE | Commit ea01d33 (v10). |
 | S-12.13 | Story | Beaten pairs gather into a tight row (v10) | RESOLVED | Up to 5 beaten pairs in a row about 1.8 pairs wide, every corner readable; the slide checked on a stepped clock. |
 | T-12.13.1 | Task | Tight row of beaten pairs | RESOLVED | Commit 5af4586 (v10). |
 | T-12.13.2 | Task | Slide into the row | RESOLVED | Commit 367297c (v10). |
