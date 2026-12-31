@@ -184,8 +184,8 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | T-12.6.1 | Task | Table region by defender seat | RESOLVED | Replaced by S-12.12 (v10): pairs use the whole table from the defender's side. Commit 795fb07 (v8). |
 | T-12.6.2 | Task | Slide on a transfer | RESOLVED | Commit 0361cdf (v8). |
 | T-12.6.3 | Task | Input during a slide | RESOLVED | Commit 0c9ee3f (v8). |
-| S-12.7 | Story | Revealed trumps on the table, then as text (v9) | RESOLVED | Card on the table 2 s, then text; layout checked with 7 opponents revealing two trumps. |
-| T-12.7.1 | Task | Revealed trump on the table for 2 s | RESOLVED | Commit 8335126 (v9). |
+| S-12.7 | Story | Revealed trumps on the table, then as text (v9) | RESOLVED | Built on this branch: a newly revealed trump is drawn as a card on the table for config.REVEAL_SECONDS (2.0 s), then settles to the text lines above so nothing is lost and the table stays clear. |
+| T-12.7.1 | Task | Revealed trump on the table for 2 s | RESOLVED | Built on this branch (was commit 8335126 on v9); checked through the real frame loop and by a unit test that steps the clock past the window. |
 | T-12.7.2 | Task | Revealed trump as text until the turn ends | RESOLVED | Commit 601317b (v9). |
 | S-12.8 | Story | Deck on the table and the deal animated (v9) | RESOLVED | Deck on the table at 2 to 8 seats; deal, Skip, turn draws and Continue tested on a stepped clock; the deal's feel approved by Solgareth, 2026-12-23. Since v10 the deck sits 10% in (T-12.14.3). |
 | T-12.8.1 | Task | Deck and trump on the table | RESOLVED | Commit 2e8d05d (v9). |
@@ -219,7 +219,7 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | S-13.2 | Story | Choosing which attacks to defend | RESOLVED |  |
 | T-13.2.1 | Task | Defence-target selection | RESOLVED |  |
 | T-13.2.2 | Task | Show returned cards | RESOLVED |  |
-| S-13.3 | Story | Pile-on prompts | RESOLVED |  |
+| S-13.3 | Story | Pile-on prompts | RESOLVED | Built on this branch: an offer the player can answer is asked as a panel ("Pile on, or pass the attack on?" / "or stop?"); answering it closes the panel, and the count is taken from what is actually drawn so the two can never disagree. |
 | T-13.3.1 | Task | Offer prompt | RESOLVED |  |
 | T-13.3.2 | Task | Add and pass controls | RESOLVED |  |
 | S-13.4 | Story | No extra pass after attacking or passing the attack on | RESOLVED |  |

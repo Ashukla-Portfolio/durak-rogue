@@ -42,7 +42,7 @@ from durak_engine.game import Game
 from durak_engine.views import view_for
 from durak_meta.economy import chips_from_cards
 from durak_ui import config
-from durak_ui.cards_art import CardArt, draw_suit
+from durak_ui.cards_art import CARD_RATIO, CardArt, draw_suit
 from durak_ui.drawlog import DrawLog
 from durak_ui.layout import Layout
 from durak_ui.seats import SeatConfig
@@ -102,6 +102,8 @@ class GameScreen:
         self.handoff_count = 0
         self.reveal_mode = False                   # Reveal button: the next seat click reveals
         self.show_moves = False                    # Moves button: the move list drop-down
+        self.revealed_seen: list = []              # (card, seat, time) shown as a card
+        self.revealed_count: int = 0               # how much of the engine history is known
         self.undo_stack: list = []                 # positions before each human decision (S-14.4)
         self.chips = 0                             # chips this match earned (shown at the end)
         self.finished_notified = False
@@ -346,6 +348,19 @@ class GameScreen:
         self.sync_buttons()
         return True
 
+    def _notice_revealed(self, now: float) -> None:
+        """Show each newly revealed trump on the table for REVEAL_SECONDS
+        (S-12.7, T-12.7.1). After that it stays as a text line, so nothing is
+        lost but the table is not cluttered. The engine keeps the whole history;
+        this only decides what is worth drawing as a card."""
+        st = self.game.state
+        if len(st.revealed) > self.revealed_count:
+            for card, seat in st.revealed[self.revealed_count:]:
+                self.revealed_seen.append((card, seat, now))
+            self.revealed_count = len(st.revealed)
+        self.revealed_seen = [(c, s, t) for (c, s, t) in self.revealed_seen
+                              if now - t < config.REVEAL_SECONDS]
+
     def _after_action(self) -> None:
         st = self.game.state
         if st.phase == "over":
@@ -356,6 +371,27 @@ class GameScreen:
             self.handoff_to = seat          # S-14.2: hand the device over
         self._note_prompt()
 
+    def _prompt(self) -> str | None:
+        """The question a pile-on offer puts to the player (S-13.3, T-13.3.1).
+
+        Shown as a panel because it is a yes/no decision with two buttons;
+        answering closes it. Nothing is shown for a prompt the player cannot
+        answer, so an AI-only offer never blocks the table.
+        """
+        st = self.game.state
+        if st.phase != "offer":
+            return None
+        if st.offer_pos >= len(st.offer_queue):
+            return None
+        seat = st.offer_queue[st.offer_pos]
+        if seat not in self.humans:
+            return None
+        if seat != self.viewer and len(self.humans) > 1:
+            return None                     # S-14.2: the device is handed over first
+        if st.offer_pos == 0:
+            return f"{self.labels[seat]}: pile on, or pass the attack on?"
+        return f"{self.labels[seat]}: pile on, or stop?"
+
     def _finish(self) -> None:
         st = self.game.state
         self.chips = chips_from_cards(st.beaten[self.viewer], st.taken[self.viewer])
@@ -364,15 +400,17 @@ class GameScreen:
             self.on_finish(self.game.outcome)
 
     def _note_prompt(self) -> None:
-        """Count the pile-on offers a human is shown (S-13.3, T-13.3.1)."""
+        """Count the pile-on offers a human is shown (S-13.3, T-13.3.1).
+
+        Counts what _prompt() actually returns, so the number can never
+        disagree with what is drawn. Called after an action and from update(),
+        so a prompt that arrives some other way - an undo, or a screen that
+        started mid-offer - is still counted once.
+        """
         st = self.game.state
-        if st.phase != "offer":
+        if self._prompt() is None:
             return
-        seat = st.offer_queue[st.offer_pos] if st.offer_pos < len(st.offer_queue) else None
-        if seat not in self.humans:
-            return
-        if not any(isinstance(a, Add) for a in self.game.legal_actions()):
-            return
+        seat = st.offer_queue[st.offer_pos]
         key = (st.turn_number, seat, st.offer_pos, len(st.pairs))
         if key != self._prompt_key:
             self._prompt_key = key
@@ -414,6 +452,8 @@ class GameScreen:
         """AI pacing (S-12.5, T-12.5.1): one AI action per ai_delay seconds."""
         if self.paused or self.handoff_to is not None or self.game.state.phase == "over":
             return
+        self._notice_revealed(now)
+        self._note_prompt()
         seat = self.game.decision_seat()
         if seat is None:
             return
@@ -454,6 +494,8 @@ class GameScreen:
             self.draw_handoff(surface)
         elif self.paused:
             self.draw_pause(surface)
+        elif self._prompt() is not None:
+            self.draw_prompt(surface)        # S-13.3: the offer's yes/no question
         elif st.phase == "over":
             self.draw_over(surface)
         for button in self.buttons.values():
@@ -524,6 +566,16 @@ class GameScreen:
             draw_text(surface, f"Revealed {card} to {self.labels[seat]}",
                       (x, y + 24 + j * 22, w, 20), 18, config.HIGHLIGHT, align="left",
                       log=self.log, kind="revealed", seat=seat)
+        # S-12.7: the newest reveals are drawn as a card for a moment, then
+        # settle to the text lines above.
+        for i, (card, seat, _t) in enumerate(self.revealed_seen):
+            rw = int(layout.table[2] * 0.16)
+            rh = int(rw * CARD_RATIO)
+            rx = layout.table[0] + layout.table[2] - rw - 8 - i * (rw + 8)
+            ry = layout.table[1] + 8
+            surface.blit(self.art.face(card, rw, rh), (rx, ry))
+            pygame.draw.rect(surface, config.HIGHLIGHT, (rx, ry, rw, rh), width=2, border_radius=5)
+            self.log.add("revealed_card", (rx, ry, rw, rh), card=card.label, seat=seat)
         if self.table_target():                     # S-13.6: the table takes the selected card
             pygame.draw.rect(surface, config.GLOW, layout.table, width=3, border_radius=10)
             self.log.add("table_glow", layout.table, mark="target")
@@ -581,6 +633,9 @@ class GameScreen:
         self._panel(surface, "Pass the device",
                     [f"{self.labels[self.handoff_to]}, it is your turn.", "Click anywhere to continue."],
                     config.HIGHLIGHT)
+
+    def draw_prompt(self, surface) -> None:
+        self._panel(surface, "Pile on?", [self._prompt()], config.HIGHLIGHT)
 
     def draw_pause(self, surface) -> None:
         self._panel(surface, "Paused", ["Resume or go back to the menu below."])

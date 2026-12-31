@@ -302,3 +302,45 @@ def test_undo_then_the_same_moves_replay_the_same_reply():
     screen.submit(PassOffer())
     run_ai(screen)
     assert screen.game.state_hash() == first
+
+
+# ------------------------------------------------- pile-on prompt and reveals
+def test_pile_on_prompt_is_asked_once_and_answers_itself():
+    """S-13.3 / T-13.3.1: an offer the player can answer is asked as a
+    question, drawn once, and answering it closes the question."""
+    screen, app = lead_screen()
+    screen.submit(screen.legal()[0])          # lead; the offer comes round
+    assert screen.game.state.phase == "offer"
+    assert screen._prompt() is not None       # the offer is the player's
+    screen.draw(app.screen)
+    assert screen.prompt_count == 1
+    assert any(e.kind == "overlay" for e in screen.log.of("overlay"))
+    screen.submit(PassOffer())
+    screen.draw(app.screen)
+    assert screen.prompt_count == 1           # not counted again
+
+
+def test_pile_on_prompt_is_not_shown_for_an_offer_the_player_cannot_answer():
+    screen, app = lead_screen()
+    drive(screen, lambda s: s.game.state.phase == "offer" and s._prompt() is not None)
+    assert screen._prompt() is not None
+    offer_seat = screen.game.state.offer_queue[screen.game.state.offer_pos]
+    screen.humans = [s for s in screen.humans if s != offer_seat]
+    assert screen._prompt() is None
+
+
+def test_revealed_trump_is_shown_as_a_card_then_becomes_text():
+    """S-12.7 / T-12.7.1: a card for REVEAL_SECONDS, then a text line."""
+    screen, app = make_screen()
+    st = screen.game.state
+    card = next(iter(st.hands[1]))            # a real card, moved out of its hand
+    st.hands[1].remove(card)
+    st.revealed.append((card, 1))
+    screen.update(1000.0)
+    assert len(screen.revealed_seen) == 1
+    screen.draw(app.screen)
+    assert any(e.kind == "revealed_card" for e in screen.log.of("revealed_card"))
+    screen.update(1000.0 + 3000.0)            # past REVEAL_SECONDS
+    assert screen.revealed_seen == []
+    screen.draw(app.screen)
+    assert any(e.kind == "revealed" for e in screen.log.of("revealed"))   # still text

@@ -11,6 +11,9 @@ FPS = 60                       # frames per second for the main loop
 AI_DELAY = 0.6
 AI_DELAY_RANGE = (0.0, 2.0)
 
+# A revealed trump is drawn as a card for this long, then becomes text (S-12.7).
+REVEAL_SECONDS = 2.0
+
 # Colours
 BACKGROUND = (22, 92, 56)      # table-felt green
 FELT_DARK = (16, 70, 42)
