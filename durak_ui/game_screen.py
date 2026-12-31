@@ -289,7 +289,7 @@ class GameScreen:
             if contains(rect, pos):
                 self.toggle_select(card)
                 return
-        for i, ((attack, _defence), pair) in enumerate(zip(layout.pair_rects(len(st.pairs)), st.pairs)):
+        for i, ((attack, _defence), pair) in enumerate(zip(layout.pair_rects(len(st.pairs), st.defender), st.pairs)):
             if pair.defence is None and contains(attack, pos):
                 self.defend_with(i)
                 return
@@ -553,7 +553,7 @@ class GameScreen:
         draw_text(surface, f"Defended {st.defended_count} of {st.cap}", (x, y, w, h), 20,
                   config.TEXT_DIM, log=self.log, kind="cap")
         targets = self.defend_targets()
-        for i, ((ar, dr), pair) in enumerate(zip(layout.pair_rects(len(st.pairs)), st.pairs)):
+        for i, ((ar, dr), pair) in enumerate(zip(layout.pair_rects(len(st.pairs), st.defender), st.pairs)):
             surface.blit(self.art.face(pair.attack.card, ar[2], ar[3]), ar[:2])
             mark = "target" if i in targets else None
             if mark:

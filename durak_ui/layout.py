@@ -20,6 +20,7 @@ import math
 from durak_ui.cards_art import CARD_RATIO, corner_size
 
 ROW_OVERLAP = 0.42     # a lower hand row starts this far (x card height) below the row above
+PAIR_CAPACITY = 12     # pairs the table is sized for, so adding one never moves the rest
 
 
 def overlaps(a, b) -> bool:
@@ -108,27 +109,52 @@ class Layout:
         return rects
 
     # --- table -----------------------------------------------------------------
-    def pair_rects(self, count: int) -> list:
-        """(attack rect, defence rect) per pair. The defence card is offset down-right
-        so the attack card's corner stays readable."""
+    def _defender_anchor(self, defender) -> tuple[float, float]:
+        """The point pairs are laid out from: the defender's seat, or the
+        bottom of the table when the defender is the viewer (S-12.12)."""
+        if defender is not None and defender in self.seats:
+            sx, sy, sw, sh = self.seats[defender]
+            return sx + sw / 2, sy + sh / 2
+        tx, ty, tw, th = self.table
+        return tx + tw / 2, ty + th
+
+    def pair_rects(self, count: int, defender=None) -> list:
+        """(attack rect, defence rect) per pair, laid out from the defender's
+        side (S-12.12, T-12.12.1).
+
+        The first pair sits nearest the defender's seat and the cells are fixed
+        for the turn, so adding a pair never moves the ones already there. The
+        defence card is offset down-right so the attack card's corner stays
+        readable.
+        """
         if count == 0:
             return []
         tx, ty, tw, th = self.table
-        for scale in (1.0, 0.85, 0.72, 0.6, 0.5, 0.42, 0.36):
+        capacity = max(count, PAIR_CAPACITY)
+        for scale in (1.0, 0.85, 0.72, 0.6, 0.5, 0.42, 0.36, 0.3):
             w, h = int(self.card_w * scale), int(self.card_h * scale)
             dx, dy = corner_size(w, h)
             dx, dy = dx + 2, dy + 2
             cell_w, cell_h = w + dx + 8, h + dy + 8
             cols = max(1, int(tw // cell_w))
-            rows = math.ceil(count / cols)
+            rows = math.ceil(capacity / cols)
             if rows * cell_h <= th:
                 break
-        used_cols = min(cols, count)
-        left = tx + (tw - used_cols * cell_w) / 2
-        rects = []
-        for i in range(count):
+        left = tx + (tw - cols * cell_w) / 2
+        # Order the cells by distance from the defender, nearest first. The key
+        # is the position the card is actually drawn at - the integer rect, not
+        # the float cell centre - so the ordering matches what the player sees
+        # even where two cells are nearly equidistant.
+        ax, ay = self._defender_anchor(defender)
+        cells = []
+        for i in range(rows * cols):
             row, col = divmod(i, cols)
             x, y = int(left + col * cell_w), int(ty + 4 + row * cell_h)
+            cells.append(((x + w / 2 - ax) ** 2 + (y + h / 2 - ay) ** 2, row, col, x, y))
+        cells.sort()
+        rects = []
+        for i in range(count):
+            _d, row, col, x, y = cells[i]
             rects.append(((x, y, w, h), (x + dx, y + dy, w, h)))
         return rects
 

@@ -180,9 +180,9 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | T-12.4.1 | Task | Pair drawing and cap indicator | RESOLVED |  |
 | S-12.5 | Story | AI action pacing | RESOLVED | Real time in the suite: 20 gaps at 1.0 s within 0.9-1.1 s. |
 | T-12.5.1 | Task | Pacing setting and scheduler | RESOLVED |  |
-| S-12.6 | Story | Attacks sit by the defender and move when passed on | NOT BUILT HERE | The imported mark describes the v8 delivery. On this branch a transfer discards a card from the defender's hand and changes the defender - it does not move the pairs - and pair placement is not defender-relative (see S-12.12), so there is nothing to slide. Attempted and reverted: an animation keyed on the transferred card could never fire, because that card goes to the discard and never sits on the table. |
-| T-12.6.1 | Task | Table region by defender seat | NOT BUILT HERE | Replaced by S-12.12 (v10), also not built here. Commit 795fb07 (v8). |
-| T-12.6.2 | Task | Slide on a transfer | NOT BUILT HERE | Commit 0361cdf (v8). Needs defender-relative placement first. |
+| S-12.6 | Story | Attacks sit by the defender and move when passed on | PARTIAL | The pairs now sit by the defender and do move when passed on, since S-12.12 is built. What is missing is the *slide*: a transfer snaps the pairs to the new defender's side at once. Not attempted yet - an earlier attempt keyed the animation on the transferred card, which goes to the discard and never sits on the table, so it could never fire. The right trigger is the defender changing, not the card moving. |
+| T-12.6.1 | Task | Table region by defender seat | RESOLVED | Built on this branch as part of S-12.12: Layout.pair_rects lays the pairs out from the defender's seat. |
+| T-12.6.2 | Task | Slide on a transfer | NOT BUILT HERE | Commit 0361cdf (v8). Now buildable - the prerequisite (defender-relative placement) is in place. |
 | T-12.6.3 | Task | Input during a slide | NOT BUILT HERE | Commit 0c9ee3f (v8); depends on T-12.6.2. |
 | S-12.7 | Story | Revealed trumps on the table, then as text (v9) | RESOLVED | Built on this branch: a newly revealed trump is drawn as a card on the table for config.REVEAL_SECONDS (2.0 s), then settles to the text lines above so nothing is lost and the table stays clear. |
 | T-12.7.1 | Task | Revealed trump on the table for 2 s | RESOLVED | Built on this branch (was commit 8335126 on v9); checked through the real frame loop and by a unit test that steps the clock past the window. |
@@ -200,8 +200,8 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | S-12.11 | Story | One card size on the table (v10) | RESOLVED | One size per window; 7 one-card cells fit beside the deck at every tested size and seat count, so no window shrinks cards in practice. |
 | T-12.11.1 | Task | Size from the window | RESOLVED | Commit 4234b33 (v10). |
 | T-12.11.2 | Task | Overlap past the room | RESOLVED | Commit 63704e3 (v10). |
-| S-12.12 | Story | Pairs over the whole table, the defender's side first (v10) | NOT BUILT HERE | The imported mark describes the v10 delivery. On this branch Layout.pair_rects centres the pairs in the whole table area, so the first pair is not nearest the defender's seat and adding a pair moves the others. |
-| T-12.12.1 | Task | Placement from the defender's side | NOT BUILT HERE | Commit ea01d33 (v10). |
+| S-12.12 | Story | Pairs over the whole table, the defender's side first (v10) | RESOLVED | Built on this branch: cells are ordered by distance from the defender's seat, so the first pair lies nearest it and adding a pair never moves the ones already there. Checked at 2-8 seats from 800x600 to 1920x1080, and in a real match where three defenders gave three distinct placements. |
+| T-12.12.1 | Task | Placement from the defender's side | RESOLVED | Built on this branch (was commit ea01d33 on v10): Layout.pair_rects takes the defender and orders its cells from that seat; the viewer's own seat anchors at the bottom of the table. The ordering key is the integer rect the card is drawn at, not the float cell centre - sorting on floats put the second-nearest cell first at 1024x640 with 6 players. |
 | S-12.13 | Story | Beaten pairs gather into a tight row (v10) | RESOLVED | Up to 5 beaten pairs in a row about 1.8 pairs wide, every corner readable; the slide checked on a stepped clock. |
 | T-12.13.1 | Task | Tight row of beaten pairs | RESOLVED | Commit 5af4586 (v10). |
 | T-12.13.2 | Task | Slide into the row | RESOLVED | Commit 367297c (v10). |

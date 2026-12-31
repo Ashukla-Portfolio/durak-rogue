@@ -115,3 +115,33 @@ def test_button_rects_narrow_rather_than_run_off_the_window():
     for i, a in enumerate(values):
         for b in values[i + 1:]:
             assert not overlaps(a, b)
+
+
+def test_first_pair_sits_nearest_the_defenders_seat():
+    """S-12.12 / T-12.12.1: the first pair lies nearest the defender's seat,
+    at every seat count and window size."""
+    for width, height in SIZES:
+        for players in range(2, 9):
+            lay = Layout(width, height, players, 0)
+            for defender in range(players):
+                pairs = lay.pair_rects(4, defender)
+                ax, ay = lay._defender_anchor(defender)
+
+                def dist(rect):
+                    return (rect[0] + rect[2] / 2 - ax) ** 2 + (rect[1] + rect[3] / 2 - ay) ** 2
+
+                assert dist(pairs[0][0]) == min(dist(r[0]) for r in pairs), \
+                    f"{width}x{height} with {players} players, defender {defender}"
+
+
+def test_adding_a_pair_never_moves_the_ones_already_there():
+    """S-12.12: the cells are fixed for the turn, so a new attack appears in a
+    free cell instead of rearranging the table."""
+    for width, height in SIZES:
+        for players in range(2, 9):
+            lay = Layout(width, height, players, 0)
+            for defender in range(players):
+                one = lay.pair_rects(1, defender)[0][0]
+                for count in (2, 4, 8, 12):
+                    assert lay.pair_rects(count, defender)[0][0] == one, \
+                        f"{width}x{height} with {players} players: the first pair moved"
