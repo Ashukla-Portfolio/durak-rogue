@@ -344,3 +344,69 @@ def test_revealed_trump_is_shown_as_a_card_then_becomes_text():
     assert screen.revealed_seen == []
     screen.draw(app.screen)
     assert any(e.kind == "revealed" for e in screen.log.of("revealed"))   # still text
+
+
+def test_a_transfer_slides_the_pairs_to_the_new_defenders_side():
+    """T-12.6.2: the trigger is the defender changing, not a card moving - a
+    transfer discards a card from the defender's hand, and the pairs jump to
+    the new defender's side, so they slide instead of snapping."""
+    from durak_engine.actions import Transfer
+    for seed in range(30):
+        screen, app = make_screen(seed=seed)
+        drive(screen, lambda s: any(isinstance(a, Transfer) for a in s.legal()), limit=400)
+        if not any(isinstance(a, Transfer) for a in screen.legal()):
+            continue
+        if not screen.game.state.pairs:
+            continue
+        action = next(a for a in screen.legal() if isinstance(a, Transfer))
+        watch = screen.game.state.pairs[0].attack.card.label
+        screen.submit(action)
+        assert screen.slide_from is not None
+        started = screen.slide_from[1]
+        xs = []
+        for step in range(12):
+            screen.update(started + step * 0.05)
+            screen.draw(app.screen)
+            entry = next((e for e in screen.log.of("table_attack") if e.card == watch), None)
+            assert entry is not None
+            xs.append(entry.rect[0])
+        assert len(set(xs)) > 2, f"the pair never moved: {xs}"
+        assert len(set(xs[-4:])) == 1, "and it settles rather than drifting"
+        return
+    raise AssertionError("no seed produced a transfer with pairs on the table")
+
+
+def test_a_click_during_a_slide_lands_on_the_card_as_drawn():
+    """T-12.6.3: the click hit-test and the drawing go through the same
+    rects, so clicking a pair mid-slide hits it where the player sees it
+    rather than missing and hitting where it will settle."""
+    from durak_engine.actions import Transfer
+    for seed in range(30):
+        screen, app = make_screen(seed=seed)
+        drive(screen, lambda s: any(isinstance(a, Transfer) for a in s.legal()), limit=400)
+        if not any(isinstance(a, Transfer) for a in screen.legal()):
+            continue
+        if not screen.game.state.pairs:
+            continue
+        screen.submit(next(a for a in screen.legal() if isinstance(a, Transfer)))
+        started = screen.slide_from[1]
+        screen.update(started + 0.1)               # mid-slide
+        layout = screen.layout(app.screen)
+        drawn = screen.pair_rects_on_table(layout)
+        settled = layout.pair_rects(len(screen.game.state.pairs), screen.game.state.defender)
+        if drawn[0][0] == settled[0][0]:
+            continue                                # nothing to tell apart here
+        # A click at the centre of the drawn card must reach that pair, and a
+        # click at the centre of where it will settle must not.
+        hits = []
+        screen.defend_with = lambda i: hits.append(i)
+        attack = drawn[0][0]
+        screen.click((attack[0] + attack[2] // 2, attack[1] + attack[3] // 2))
+        assert hits == [0], f"a click on the drawn card must reach pair 0, got {hits}"
+        hits.clear()
+        target = settled[0][0]
+        screen.click((target[0] + target[2] // 2, target[1] + target[3] // 2))
+        assert hits != [0] or target == attack, \
+            "the settled spot must not silently hit the moving card"
+        return
+    raise AssertionError("no seed produced a transfer with pairs on the table")

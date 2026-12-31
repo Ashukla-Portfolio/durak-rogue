@@ -104,6 +104,9 @@ class GameScreen:
         self.show_moves = False                    # Moves button: the move list drop-down
         self.revealed_seen: list = []              # (card, seat, time) shown as a card
         self.revealed_count: int = 0               # how much of the engine history is known
+        self.slide_from = None                     # (old defender, time) pairs slid from
+        self.event_count: int = 0                  # engine events already read
+        self.now: float = 0.0                      # the clock update() was given
         self.undo_stack: list = []                 # positions before each human decision (S-14.4)
         self.chips = 0                             # chips this match earned (shown at the end)
         self.finished_notified = False
@@ -277,6 +280,34 @@ class GameScreen:
                 return
         self.message = f"You cannot pass {self.selected} to {self.labels[seat]}."
 
+    def pair_rects_on_table(self, layout) -> list:
+        """Where the pairs are drawn *right now*, sliding included (T-12.6.2).
+
+        Both the drawing and the click hit-test go through this, so a click
+        lands on the card the player can see rather than on where it will
+        settle. Without that the two disagree for the length of a slide.
+        """
+        st = self.game.state
+        now = layout.pair_rects(len(st.pairs), st.defender)
+        if self.slide_from is None:
+            return now
+        old_seat, started = self.slide_from
+        age = self.now - started
+        if age >= config.SLIDE_SECONDS or old_seat == st.defender:
+            return now
+        before = layout.pair_rects(len(st.pairs), old_seat)
+        k = max(0.0, age / config.SLIDE_SECONDS)
+        moved = []
+        for i, (ar, dr) in enumerate(now):
+            if i < len(before):
+                from_a, from_d = before[i]
+                ar = (int(from_a[0] + (ar[0] - from_a[0]) * k),
+                      int(from_a[1] + (ar[1] - from_a[1]) * k), ar[2], ar[3])
+                dr = (int(from_d[0] + (dr[0] - from_d[0]) * k),
+                      int(from_d[1] + (dr[1] - from_d[1]) * k), dr[2], dr[3])
+            moved.append((ar, dr))
+        return moved
+
     def click(self, pos) -> None:
         """One click: a hand card, an attack card, a seat box or the table."""
         layout = self.layout(self.app.screen)
@@ -289,7 +320,7 @@ class GameScreen:
             if contains(rect, pos):
                 self.toggle_select(card)
                 return
-        for i, ((attack, _defence), pair) in enumerate(zip(layout.pair_rects(len(st.pairs), st.defender), st.pairs)):
+        for i, ((attack, _defence), pair) in enumerate(zip(self.pair_rects_on_table(layout), st.pairs)):
             if pair.defence is None and contains(attack, pos):
                 self.defend_with(i)
                 return
@@ -309,6 +340,7 @@ class GameScreen:
         if seat in self.humans:
             self._snapshot()              # S-14.4: Undo returns to before this decision
         self.game.apply(action)
+        self._notice_transfers(self.now)   # T-12.6.2: start the slide at once
         self.last_note = describe_action(action, seat, self.labels)
         self.move_lines.append(self.last_note)
         self.selected = None
@@ -360,6 +392,22 @@ class GameScreen:
             self.revealed_count = len(st.revealed)
         self.revealed_seen = [(c, s, t) for (c, s, t) in self.revealed_seen
                               if now - t < config.REVEAL_SECONDS]
+
+    def _notice_transfers(self, now: float) -> None:
+        """Remember the defender the pairs are sliding *from* (T-12.6.2).
+
+        The trigger is the defender changing, not a card moving: a transfer
+        discards a card from the defender's hand and hands the defence on, and
+        since the pairs are laid out from the defender's seat they jump to a
+        new place. Both events that change the defender count, "transfer" and
+        "reveal"; the log names the old defender as "seat" (the fired hook uses
+        "frm"), so read the log rather than the hook.
+        """
+        events = self.game.events
+        for event in events[self.event_count:]:
+            if event["type"] in ("transfer", "reveal"):
+                self.slide_from = (event["seat"], now)
+        self.event_count = len(events)
 
     def _after_action(self) -> None:
         st = self.game.state
@@ -450,9 +498,11 @@ class GameScreen:
 
     def update(self, now: float) -> None:
         """AI pacing (S-12.5, T-12.5.1): one AI action per ai_delay seconds."""
+        self.now = now
         if self.paused or self.handoff_to is not None or self.game.state.phase == "over":
             return
         self._notice_revealed(now)
+        self._notice_transfers(now)
         self._note_prompt()
         seat = self.game.decision_seat()
         if seat is None:
@@ -553,7 +603,8 @@ class GameScreen:
         draw_text(surface, f"Defended {st.defended_count} of {st.cap}", (x, y, w, h), 20,
                   config.TEXT_DIM, log=self.log, kind="cap")
         targets = self.defend_targets()
-        for i, ((ar, dr), pair) in enumerate(zip(layout.pair_rects(len(st.pairs), st.defender), st.pairs)):
+        pairs_now = self.pair_rects_on_table(layout)
+        for i, (pair, (ar, dr)) in enumerate(zip(st.pairs, pairs_now)):
             surface.blit(self.art.face(pair.attack.card, ar[2], ar[3]), ar[:2])
             mark = "target" if i in targets else None
             if mark:
