@@ -166,7 +166,7 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | S-32.1 | Story | Using known cards | RESOLVED | Implemented per plan v14.1: leads the cheapest unbeatable card of 10 or lower, adds known-unbeatable cards first (any rank), takes at once against 2+ known cheap unbeatable cards; endgame: leads a known-beatable card when the deck is gone (stalemate breaker). Pass-on avoidance not built (the old build measured it harmful). |
 | T-32.1.1 | Task | Known cards in attack, pile-on and defence | RESOLVED | Implemented and tested: the layer changes play on real deals (>= 3 of 20 seeded games) and is seed-identical without knowledge. |
 | T-32.1.2 | Task | Knowing helps | PARTIAL | Not demonstrated on this branch: the match-start Open Book proxy measures directionally ~1-2 points worse over ~10k games (mirror heuristics 4,000: seat 0 durak 47.7% knowing vs 45.8% ignoring, z~1.7; random field 4,000: 13.3% vs 12.6%; ablation: the take-early policy is neutral, the lead/pile policies carry the difference). Knowledge from match start goes stale (draws unseen); re-measure with the real v14 items (E-06) that grant timely knowledge. |
-| E-04 | Epic | Game UI & Input (pygame, including hot-seat) | PARTIAL | The table screen is built and driven on this branch (durak_ui/game_screen.py): rendering, click-then-target input, selection highlights, the move-list drop-down, AI pacing, the hot-seat handoff, pause and the game-over panel, all tested headless. What waits: the S-12.1 contact-sheet sign-off, a short real-desktop play-through, and the v9-v14 refinements the imported marks describe (notices right of the hand, revealed-trump timing, the deal animation, pair placement, seats on the right, the Esc menu and Collection). The Options screen (S-15.4) is built: main menu and pause menu, AI delay and window size. Undo (S-14.4) is built: one press steps back one human decision. |
+| E-04 | Epic | Game UI & Input (pygame, including hot-seat) | PARTIAL | The table screen is built and driven on this branch (durak_ui/game_screen.py): rendering, click-then-target input, selection highlights, the move-list drop-down, AI pacing, the hot-seat handoff, pause, undo and the game-over panel, all tested headless. Built since the import: undo (S-14.4), the Options screen (S-15.4), revealed-trump timing (S-12.7), the pile-on prompt (S-13.3), pair placement from the defender's side (S-12.12) and the slide on a transfer (S-12.6). An audit of the imported marks found ten more that describe the v8/v10 deliveries and are not on this branch - the deal animation and Skip, the beaten-pairs row, notices and items right of the hand, the deck 10% in, and seats on the right with 6 or 7 opponents; they are marked NOT BUILT HERE. Still outstanding after that: the S-12.1 contact-sheet sign-off and a short real-desktop play-through. |
 | F-12 | Feature | Table rendering | PARTIAL | The table draws on this branch (deck, trump, seat boxes, pairs, cap, hand, message); waits on S-12.1 review. |
 | S-12.1 | Story | Card rendering | PARTIAL | Waits on T-12.1.2 owner review; automated ink check passes. |
 | T-12.1.1 | Task | Card asset loader | RESOLVED |  |
@@ -187,30 +187,30 @@ tools/item_benchmark.py is built (E-06); tools/boss_bench.py waits on E-05.
 | S-12.7 | Story | Revealed trumps on the table, then as text (v9) | RESOLVED | Built on this branch: a newly revealed trump is drawn as a card on the table for config.REVEAL_SECONDS (2.0 s), then settles to the text lines above so nothing is lost and the table stays clear. |
 | T-12.7.1 | Task | Revealed trump on the table for 2 s | RESOLVED | Built on this branch (was commit 8335126 on v9); checked through the real frame loop and by a unit test that steps the clock past the window. |
 | T-12.7.2 | Task | Revealed trump as text until the turn ends | RESOLVED | Commit 601317b (v9). |
-| S-12.8 | Story | Deck on the table and the deal animated (v9) | RESOLVED | Deck on the table at 2 to 8 seats; deal, Skip, turn draws and Continue tested on a stepped clock; the deal's feel approved by Solgareth, 2026-12-23. Since v10 the deck sits 10% in (T-12.14.3). |
-| T-12.8.1 | Task | Deck and trump on the table | RESOLVED | Commit 2e8d05d (v9). |
-| T-12.8.2 | Task | Dealing animation with Skip | RESOLVED | Commit 7a8930d (v9). |
-| T-12.8.3 | Task | Turn draws fly from the deck | RESOLVED | Commit 5664766 (v9). |
-| T-12.8.4 | Task | No deal on Continue | RESOLVED | Commit 13ed603 (v9). |
+| S-12.8 | Story | Deck on the table and the deal animated (v9) | PARTIAL | The deck and the trump indicator are on the table at 2 to 8 seats. The deal is not animated and there is no Skip: the match is dealt instantly, so T-12.8.2 to T-12.8.4 have nothing to act on. |
+| T-12.8.1 | Task | Deck and trump on the table | RESOLVED | Built on this branch: draw_deck_and_trump draws the deck back, the count and the trump indicator. |
+| T-12.8.2 | Task | Dealing animation with Skip | NOT BUILT HERE | Commit 7a8930d (v9). No dealing animation exists on this branch. |
+| T-12.8.3 | Task | Turn draws fly from the deck | NOT BUILT HERE | Commit 5664766 (v9); depends on the deal animation. |
+| T-12.8.4 | Task | No deal on Continue | NOT BUILT HERE | Commit 13ed603 (v9); there is no deal to suppress. |
 | S-12.9 | Story | Window resizing on a real desktop (v9) | RESOLVED | Checked by Solgareth on NixOS, 2026-12-23: dragging and maximising keep the size. |
 | T-12.9.1 | Task | Keep the size the window manager gives | RESOLVED | The window is made once; Solgareth's check on NixOS passed, 2026-12-23. Commit 17df68f (v9). |
 | S-12.10 | Story | Move list (v9.1) | RESOLVED | The list is a drop-down since v10 (T-12.14.1); 200 moves and 41 kinds fit at 2 to 8 seats. |
 | T-12.10.1 | Task | Move lines from the action log | RESOLVED | Commit 1b8a777 (v9). |
 | T-12.10.2 | Task | Move list above the items | RESOLVED | Superseded by T-12.14.1 and T-12.14.2 (v10): the left column is gone. Commit f66e3c2 (v9). |
-| S-12.11 | Story | One card size on the table (v10) | RESOLVED | One size per window; 7 one-card cells fit beside the deck at every tested size and seat count, so no window shrinks cards in practice. |
+| S-12.11 | Story | One card size on the table (v10) | RESOLVED | Built on this branch and verified: the table cards keep the window's one card size up to PAIR_CAPACITY (6) pairs at every seat count from 2 to 8 and every window from 800x600 to 1920x1080. Beyond six pairs the grid grows and the cards may step down. |
 | T-12.11.1 | Task | Size from the window | RESOLVED | Commit 4234b33 (v10). |
 | T-12.11.2 | Task | Overlap past the room | RESOLVED | Commit 63704e3 (v10). |
 | S-12.12 | Story | Pairs over the whole table, the defender's side first (v10) | RESOLVED | Built on this branch: cells are ordered by distance from the defender's seat, so the first pair lies nearest it and adding a pair never moves the ones already there - guaranteed up to PAIR_CAPACITY (6), which is what a turn normally reaches. Checked at 2-8 seats from 800x600 to 1920x1080, and in a real match where three defenders gave three distinct placements. |
 | T-12.12.1 | Task | Placement from the defender's side | RESOLVED | Built on this branch (was commit ea01d33 on v10): Layout.pair_rects takes the defender and orders its cells from that seat; the viewer's own seat anchors at the bottom of the table. The ordering key is the integer rect the card is drawn at, not the float cell centre - sorting on floats put the second-nearest cell first at 1024x640 with 6 players. |
-| S-12.13 | Story | Beaten pairs gather into a tight row (v10) | RESOLVED | Up to 5 beaten pairs in a row about 1.8 pairs wide, every corner readable; the slide checked on a stepped clock. |
-| T-12.13.1 | Task | Tight row of beaten pairs | RESOLVED | Commit 5af4586 (v10). |
-| T-12.13.2 | Task | Slide into the row | RESOLVED | Commit 367297c (v10). |
-| S-12.14 | Story | The table across the whole width (v10) | RESOLVED | Drop-down, corner and deck at 10% tested at 2 to 8 seats from 800x600 to 1920x1080; how it feels is yours to judge (checklist). |
-| T-12.14.1 | Task | The move list as a drop-down | RESOLVED | Commit c6ee898 (v10). |
-| T-12.14.2 | Task | Notices and items to the right of the hand | RESOLVED | Commit aac6ff3 (v10). |
-| T-12.14.3 | Task | Deck 10% in from the table's left edge | RESOLVED | Commit 4981365 (v10). |
-| S-12.15 | Story | Seats on the right with 6 or 7 opponents (v10) | RESOLVED | With 6 or 7 opponents the last 2 sit on the right, clockwise; nothing overlaps at any size. |
-| T-12.15.1 | Task | Seat boxes on the right | RESOLVED | Commit 1b84c6b (v10). |
+| S-12.13 | Story | Beaten pairs gather into a tight row (v10) | NOT BUILT HERE | The imported mark describes the v10 delivery. On this branch beaten pairs are not gathered anywhere - the table holds the live attack/defence pairs only, and cleared pairs simply leave it. |
+| T-12.13.1 | Task | Tight row of beaten pairs | NOT BUILT HERE | Commit 5af4586 (v10). |
+| T-12.13.2 | Task | Slide into the row | NOT BUILT HERE | Commit 367297c (v10). |
+| S-12.14 | Story | The table across the whole width (v10) | PARTIAL | The table does span the width and the move list is a drop-down over it. The deck is not 10% in (T-12.14.3) and notices and items are not to the right of the hand (T-12.14.2). |
+| T-12.14.1 | Task | The move list as a drop-down | RESOLVED | Built on this branch (was commit c6ee898 on v10): a Moves button toggles a panel over the table, newest last, and a click inside it closes it rather than playing a card through. |
+| T-12.14.2 | Task | Notices and items to the right of the hand | NOT BUILT HERE | Commit aac6ff3 (v10). There is no notices or items area on this branch; the message line sits under the hand. |
+| T-12.14.3 | Task | Deck 10% in from the table's left edge | NOT BUILT HERE | Commit 4981365 (v10). The deck is drawn at x=16, left of the table's left edge (162 at 1280x720), not 10% in from it. |
+| S-12.15 | Story | Seats on the right with 6 or 7 opponents (v10) | NOT BUILT HERE | The imported mark describes the v10 delivery. Layout.seat_order puts every seat in one row left to right, so with 6 or 7 opponents all of them sit across the top; none are placed on the right. Nothing overlaps at any size, which is the part that does hold. |
+| T-12.15.1 | Task | Seat boxes on the right | NOT BUILT HERE | Commit 1b84c6b (v10). |
 | F-13 | Feature | Human input | RESOLVED |  |
 | S-13.1 | Story | Playing cards with the mouse | RESOLVED | Click-then-target input; 20 rapid clicks = 1 action. |
 | T-13.1.1 | Task | Hit-testing and card selection | RESOLVED |  |
