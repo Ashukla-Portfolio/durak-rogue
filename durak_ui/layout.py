@@ -20,7 +20,11 @@ import math
 from durak_ui.cards_art import CARD_RATIO, corner_size
 
 ROW_OVERLAP = 0.42     # a lower hand row starts this far (x card height) below the row above
-PAIR_CAPACITY = 12     # pairs the table is sized for, so adding one never moves the rest
+# Pairs the table is sized for, so adding one never moves the ones already
+# there. Six rather than more because sizing for eight or more shrinks the
+# table cards at the minimum window (45 px instead of 63), and a turn rarely
+# runs past six. Beyond this the grid grows and the cards may step down.
+PAIR_CAPACITY = 6
 
 
 def overlaps(a, b) -> bool:

@@ -136,12 +136,27 @@ def test_first_pair_sits_nearest_the_defenders_seat():
 
 def test_adding_a_pair_never_moves_the_ones_already_there():
     """S-12.12: the cells are fixed for the turn, so a new attack appears in a
-    free cell instead of rearranging the table."""
+    free cell instead of rearranging the table.
+
+    Guaranteed up to PAIR_CAPACITY, which is what a turn normally reaches.
+    Beyond that the grid grows and the cards may step down, so the test stops
+    at the capacity rather than promising more than the layout gives.
+    """
+    from durak_ui.layout import PAIR_CAPACITY
     for width, height in SIZES:
         for players in range(2, 9):
             lay = Layout(width, height, players, 0)
             for defender in range(players):
                 one = lay.pair_rects(1, defender)[0][0]
-                for count in (2, 4, 8, 12):
+                for count in range(2, PAIR_CAPACITY + 1):
                     assert lay.pair_rects(count, defender)[0][0] == one, \
                         f"{width}x{height} with {players} players: the first pair moved"
+
+
+def test_table_cards_keep_their_size_up_to_the_capacity():
+    """The capacity is six rather than more because sizing for eight or more
+    shrinks the table cards at the minimum window; this keeps that honest."""
+    lay = Layout(800, 600, 4, 0)
+    for count in range(1, 7):
+        assert lay.pair_rects(count, 1)[0][0][2] == lay.card_w, \
+            f"{count} pairs already shrank the table cards"
